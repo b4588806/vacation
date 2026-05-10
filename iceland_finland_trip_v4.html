@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小華出門去 🌍 芬蘭×冰島 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --aurora1:#4ecdc4;--aurora2:#45b7d1;--gold:#c9a84c;
+  --night:#060b16;--night2:#0d1525;--muted:#6b7a8a;
+  --accent:#2d6a8f;--drive:#f39c12;--ink:#0d1b2a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans TC','Nunito',sans-serif;background:var(--night);color:#fff;overflow-x:hidden;}
+
+/* ══════════════════════════════════════
+   WORLD MAP HERO — Leaflet
+══════════════════════════════════════ */
+#map-hero{
+  position:relative;width:100%;height:540px;
+  background:var(--night);overflow:hidden;
+}
+#leaflet-map{position:absolute;inset:0;width:100%;height:100%;z-index:1;}
+#route-canvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:10;
+}
+.map-overlay{
+  position:absolute;inset:0;z-index:11;pointer-events:none;
+  background:
+    linear-gradient(to bottom, rgba(6,11,22,.55) 0%, transparent 18%, transparent 75%, rgba(6,11,22,.7) 100%),
+    linear-gradient(to right,  rgba(6,11,22,.4) 0%, transparent 12%, transparent 88%, rgba(6,11,22,.4) 100%);
+}
+/* Override leaflet attribution to be subtle */
+.leaflet-control-attribution{
+  background:rgba(6,11,22,.7)!important;
+  color:rgba(255,255,255,.4)!important;
+  font-size:9px!important;
+}
+.leaflet-control-attribution a{color:rgba(78,205,196,.6)!important;}
+.leaflet-control-zoom{display:none!important;}
+
+/* ══════════════════════════════════════
+   CUTE TITLE ANIMATION
+══════════════════════════════════════ */
+.title-block{
+  position:absolute;top:30px;left:0;right:0;
+  display:flex;flex-direction:column;align-items:center;
+  z-index:20;
+}
+.cute-title{
+  font-family:'Nunito',sans-serif;
+  font-size:clamp(2rem,6vw,3.8rem);
+  font-weight:900;
+  letter-spacing:2px;
+  display:flex;align-items:center;gap:6px;
+  filter:drop-shadow(0 2px 12px rgba(78,205,196,.5));
+}
+.ct-char{
+  display:inline-block;
+  animation:charBounce 2s ease-in-out infinite;
+  color:#fff;
+}
+.ct-char.teal{color:var(--aurora1);}
+.ct-char.gold{color:var(--gold);}
+.ct-char.pink{color:#ff9eb5;}
+.ct-char.green{color:#96e6a1);}
+@keyframes charBounce{
+  0%,100%{transform:translateY(0) rotate(0deg);}
+  20%{transform:translateY(-8px) rotate(-3deg);}
+  40%{transform:translateY(-4px) rotate(2deg);}
+  60%{transform:translateY(-10px) rotate(-2deg);}
+  80%{transform:translateY(-2px) rotate(1deg);}
+}
+.cute-plane{
+  font-size:2.5rem;
+  animation:planeFly 3s ease-in-out infinite;
+  display:inline-block;
+}
+@keyframes planeFly{
+  0%,100%{transform:translateX(0) translateY(0) rotate(-10deg);}
+  25%{transform:translateX(8px) translateY(-12px) rotate(-15deg);}
+  50%{transform:translateX(4px) translateY(-6px) rotate(-8deg);}
+  75%{transform:translateX(10px) translateY(-14px) rotate(-12deg);}
+}
+.subtitle-tag{
+  margin-top:8px;
+  background:rgba(78,205,196,.15);
+  border:1px solid rgba(78,205,196,.3);
+  border-radius:20px;padding:5px 18px;
+  font-size:12px;letter-spacing:3px;
+  color:var(--aurora1);font-weight:600;
+  animation:tagPulse 3s ease-in-out infinite;
+}
+@keyframes tagPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(78,205,196,.0);}
+  50%{box-shadow:0 0 0 6px rgba(78,205,196,.15);}
+}
+
+/* cute mascot */
+.mascot{
+  position:absolute;bottom:20px;left:50%;transform:translateX(-50%);
+  z-index:20;display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.mascot-bubble{
+  background:rgba(255,255,255,.12);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.2);border-radius:16px;
+  padding:6px 14px;font-size:11px;color:rgba(255,255,255,.8);
+  animation:bubbleFloat 3s ease-in-out infinite;white-space:nowrap;
+}
+@keyframes bubbleFloat{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-5px);}
+}
+.mascot-face{
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,#ffd89b,#ff9eb5);
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;
+  box-shadow:0 4px 16px rgba(255,180,100,.4);
+  animation:mascotBob 2.5s ease-in-out infinite;
+}
+@keyframes mascotBob{
+  0%,100%{transform:translateY(0) rotate(-3deg);}
+  50%{transform:translateY(-6px) rotate(3deg);}
+}
+
+/* route dots on map */
+.map-city-dot{
+  position:absolute;transform:translate(-50%,-50%);
+  cursor:pointer;z-index:15;
+}
+.dot-ring{
+  width:12px;height:12px;border-radius:50%;
+  background:var(--aurora1);
+  box-shadow:0 0 0 3px rgba(78,205,196,.3);
+  animation:dotPulse 2s ease-in-out infinite;
+}
+.dot-ring.active{background:#ffd700;box-shadow:0 0 0 4px rgba(255,215,0,.3);}
+@keyframes dotPulse{
+  0%,100%{transform:scale(1);}
+  50%{transform:scale(1.3);}
+}
+.dot-label{
+  position:absolute;top:-22px;left:50%;transform:translateX(-50%);
+  background:rgba(6,11,22,.85);border:1px solid rgba(78,205,196,.3);
+  border-radius:6px;padding:2px 7px;
+  font-size:9px;font-weight:700;color:#fff;
+  letter-spacing:1px;white-space:nowrap;
+}
+
+/* ══════════════════════════════════════
+   BUDGET / STATS
+══════════════════════════════════════ */
+.budget-strip{
+  background:rgba(255,255,255,.03);
+  border-top:1px solid rgba(255,255,255,.05);
+  border-bottom:1px solid rgba(255,255,255,.05);
+  padding:14px 20px;
+  display:flex;justify-content:center;gap:28px;flex-wrap:wrap;
+}
+.bud-item{text-align:center;}
+.bud-label{font-size:9px;letter-spacing:2px;color:rgba(255,255,255,.3);text-transform:uppercase;}
+.bud-val{font-size:15px;font-weight:700;color:var(--aurora1);margin-top:3px;}
+.bud-val.over{color:#ff6b6b;}
+
+/* ══════════════════════════════════════
+   CONTAINER
+══════════════════════════════════════ */
+.container{max-width:920px;margin:0 auto;padding:28px 16px 70px;}
+.section-head{display:flex;align-items:center;gap:12px;margin:44px 0 18px;}
+.section-head .line{flex:1;height:1px;background:rgba(255,255,255,.07);}
+.section-head h2{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:400;color:rgba(255,255,255,.35);letter-spacing:4px;text-transform:uppercase;white-space:nowrap;}
+
+/* ══════════════════════════════════════
+   FLIGHT CARD
+══════════════════════════════════════ */
+.flight-card{background:#fff;border-radius:16px;margin-bottom:10px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.35);animation:fadeUp .45s ease both;}
+.train-card{background:#fff;border-radius:16px;margin-bottom:10px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.35);border-left:4px solid #00843d;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.fc-header{padding:9px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f0f4f8;}
+.fc-airline{display:flex;align-items:center;gap:8px;}
+.airline-badge{font-size:10px;font-weight:700;letter-spacing:1px;padding:3px 8px;border-radius:4px;color:#fff;}
+.ab-finnair{background:#002f6c;}.ab-emirates{background:#d4182a;}.ab-icelandair{background:#003087;}.ab-vr{background:#00843d;}
+.fc-date{font-size:11px;color:var(--muted);font-weight:500;}
+.fc-body{padding:14px 16px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;}
+.fc-iata{font-family:'Nunito',sans-serif;font-size:2rem;font-weight:800;color:var(--ink);line-height:1;}
+.fc-city{font-size:10px;color:var(--muted);margin-top:2px;}
+.fc-time{font-size:1.45rem;font-weight:700;color:var(--accent);margin-top:4px;}
+.fc-mid{text-align:center;}
+.fc-duration{font-size:11px;font-weight:600;color:var(--muted);}
+.fc-arrow{font-size:1.1rem;color:#4ecdc4;margin:4px 0;}
+.fc-aircraft{font-size:10px;color:var(--muted);}
+.fc-footer{padding:7px 16px 9px;background:#f8fafc;display:flex;gap:14px;flex-wrap:wrap;}
+.fc-tag{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:4px;}
+.fc-tag span{color:var(--ink);font-weight:500;}
+.fc-port.right{text-align:right;}
+
+/* ══════════════════════════════════════
+   DAY CARD
+══════════════════════════════════════ */
+.day-card{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:18px;margin-bottom:14px;overflow:hidden;animation:fadeUp .45s ease both;}
+.dc-head{padding:13px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.06);}
+.dc-date{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:600;color:#fff;}
+.dc-badge{font-size:10px;letter-spacing:1px;padding:3px 10px;border-radius:20px;font-weight:600;}
+.dc-badge.iceland{background:rgba(69,183,209,.2);color:var(--aurora2);}
+.dc-badge.finland{background:rgba(78,205,196,.2);color:var(--aurora1);}
+.dc-badge.transit{background:rgba(201,168,76,.2);color:var(--gold);}
+.dc-badge.home{background:rgba(255,107,107,.2);color:#ff9999;}
+.event-item{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.04);}
+.event-item:last-child{border-bottom:none;}
+.ev-time{font-size:11px;font-weight:700;color:var(--aurora1);padding-top:2px;white-space:nowrap;}
+.ev-title{font-size:13px;color:rgba(255,255,255,.92);font-weight:500;line-height:1.4;}
+.ev-detail{font-size:11px;color:rgba(255,255,255,.38);margin-top:3px;}
+.ev-cost{font-size:11px;color:var(--gold);margin-top:3px;}
+.drive-badge{display:flex;align-items:center;gap:7px;background:rgba(243,156,18,.1);border:1px solid rgba(243,156,18,.2);border-radius:8px;padding:6px 12px;margin:5px 0 0;font-size:11px;color:var(--drive);}
+.ev-flight{background:rgba(255,255,255,.06);border-radius:10px;padding:10px 12px;margin-top:7px;}
+.ev-flight-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.ef-iata{font-size:1.05rem;font-weight:700;color:#fff;}
+.ef-time{font-size:1rem;font-weight:600;color:var(--aurora2);}
+.ef-arrow{color:var(--aurora1);}
+.ef-dur{font-size:10px;color:var(--muted);margin-left:auto;}
+.ef-info{font-size:10px;color:rgba(255,255,255,.3);margin-top:4px;}
+.stay-tag{display:inline-flex;align-items:center;gap:5px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2);border-radius:8px;padding:4px 10px;font-size:11px;color:var(--gold);margin-top:6px;text-decoration:none;}
+.stay-tag:hover{background:rgba(201,168,76,.18);}
+
+/* ══════════════════════════════════════
+   PLACE CARD (SVG illustration)
+══════════════════════════════════════ */
+.place-card{border-radius:12px;overflow:hidden;margin-top:8px;text-decoration:none;display:block;transition:transform .2s,box-shadow .2s;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);}
+.place-card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.6);}
+.place-thumb{width:100%;height:155px;display:block;overflow:hidden;}
+.place-thumb svg{width:100%;height:100%;display:block;}
+.place-info{padding:9px 13px 11px;}
+.place-name{font-size:12px;font-weight:600;color:#fff;margin-bottom:2px;}
+.place-desc{font-size:10px;color:rgba(255,255,255,.42);line-height:1.5;}
+.place-link{font-size:9px;color:var(--aurora1);margin-top:5px;letter-spacing:.5px;}
+.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+@media(max-width:500px){.photo-grid{grid-template-columns:1fr;}}
+
+/* ══════════════════════════════════════
+   COST TABLE
+══════════════════════════════════════ */
+.cost-table{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:16px;overflow:hidden;margin-top:8px;}
+.ct-row{display:flex;justify-content:space-between;padding:10px 18px;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px;}
+.ct-row:last-child{border-bottom:none;}
+.ct-label{color:rgba(255,255,255,.55);}
+.ct-val{color:rgba(255,255,255,.9);font-weight:500;}
+.ct-row.total{background:rgba(255,255,255,.04);}
+.ct-row.total .ct-label{color:#fff;font-weight:700;}
+.ct-row.total .ct-val{color:var(--aurora1);font-size:15px;font-weight:700;}
+.ct-row.over .ct-val{color:#ff6b6b;}
+.person-tag{font-size:10px;color:var(--muted);background:rgba(255,255,255,.05);border-radius:4px;padding:1px 5px;margin-left:4px;}
+</style>
+</head>
+<body>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css"/>
+
+<!-- ═══════════════════════════════════════════
+     MAP HERO — Leaflet + OpenStreetMap
+═══════════════════════════════════════════ -->
+<div id="map-hero">
+
+  <!-- Leaflet map container -->
+  <div id="leaflet-map"></div>
+
+  <!-- Route animation canvas (overlaid on map, z-index:10) -->
+  <canvas id="route-canvas"></canvas>
+
+  <!-- Gradient overlay edges -->
+  <div class="map-overlay"></div>
+
+  <!-- ── TITLE ── -->
+  <div class="title-block">
+    <div class="cute-title">
+      <span class="cute-plane">✈</span>
+      <span class="ct-char teal" style="animation-delay:.0s">小</span>
+      <span class="ct-char gold" style="animation-delay:.1s">華</span>
+      <span class="ct-char pink" style="animation-delay:.2s">出</span>
+      <span class="ct-char teal" style="animation-delay:.3s">門</span>
+      <span class="ct-char gold" style="animation-delay:.4s">去</span>
+      <span style="font-size:.5em;margin:0 4px;color:rgba(255,255,255,.3)">|</span>
+      <span class="ct-char" style="animation-delay:.5s;color:#96e6a1">🧊</span>
+      <span class="ct-char teal" style="animation-delay:.6s;font-size:.75em">冰</span>
+      <span class="ct-char gold" style="animation-delay:.7s;font-size:.75em">島</span>
+      <span style="font-size:.5em;color:rgba(255,255,255,.3)">×</span>
+      <span class="ct-char" style="animation-delay:.8s;color:#96e6a1">🌲</span>
+      <span class="ct-char teal" style="animation-delay:.9s;font-size:.75em">芬</span>
+      <span class="ct-char gold" style="animation-delay:1.0s;font-size:.75em">蘭</span>
+    </div>
+    <div class="subtitle-tag">✦ OCTOBER 2026 · 11 DAYS · 6 TRAVELERS ✦</div>
+  </div>
+
+  <!-- Mascot -->
+  <div class="mascot">
+    <div class="mascot-bubble">行李收好了嗎？出發囉！🎒</div>
+    <div class="mascot-face">👧</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     BUDGET STRIP
+════════════════════════════ -->
+<div class="budget-strip">
+  <div class="bud-item"><div class="bud-label">冰島機票 6人</div><div class="bud-val">NT$36,000</div></div>
+  <div class="bud-item"><div class="bud-label">芬蘭機票 憲</div><div class="bud-val">NT$18,200</div></div>
+  <div class="bud-item"><div class="bud-label">已知預算</div><div class="bud-val">NT$85,200</div></div>
+  <div class="bud-item"><div class="bud-label">超出預算</div><div class="bud-val over">NT$6,600</div></div>
+</div>
+
+<!-- ════════════════════════════
+     MAIN CONTENT
+════════════════════════════ -->
+<div class="container">
+
+<!-- ── 去程航班 ── -->
+<div class="section-head"><div class="line"></div><h2>✈ 去程航班</h2><div class="line"></div></div>
+<div class="flight-card"><div class="fc-header"><div class="fc-airline"><span class="airline-badge ab-emirates">EK 387</span><span style="font-size:11px;color:var(--muted)">Emirates</span></div><div class="fc-date">週四 2026/10/15</div></div><div class="fc-body"><div class="fc-port"><div class="fc-iata">TPE</div><div class="fc-city">台灣桃園國際機場</div><div class="fc-time">00:30</div></div><div class="fc-mid"><div class="fc-duration">8h 45min</div><div class="fc-arrow">✈ ────</div><div class="fc-aircraft">Airbus A350-900</div></div><div class="fc-port right"><div class="fc-iata">DXB</div><div class="fc-city">杜拜國際機場</div><div class="fc-time">05:15</div></div></div><div class="fc-footer"><div class="fc-tag">💺 <span>經濟艙</span></div><div class="fc-tag">⏱ <span>杜拜轉機 2h10m</span></div></div></div>
+<div class="flight-card"><div class="fc-header"><div class="fc-airline"><span class="airline-badge ab-emirates">EK 161</span><span style="font-size:11px;color:var(--muted)">Emirates</span></div><div class="fc-date">週四 2026/10/15</div></div><div class="fc-body"><div class="fc-port"><div class="fc-iata">DXB</div><div class="fc-city">杜拜國際機場</div><div class="fc-time">07:25</div></div><div class="fc-mid"><div class="fc-duration">7h 55min</div><div class="fc-arrow">✈ ────</div><div class="fc-aircraft">Boeing 777-300ER</div></div><div class="fc-port right"><div class="fc-iata">DUB</div><div class="fc-city">都柏林機場</div><div class="fc-time">12:20</div></div></div><div class="fc-footer"><div class="fc-tag">💺 <span>經濟艙</span></div><div class="fc-tag">⏱ <span>都柏林轉機 1h55m</span></div></div></div>
+<div class="flight-card"><div class="fc-header"><div class="fc-airline"><span class="airline-badge ab-icelandair">EK 3345</span><span style="font-size:11px;color:var(--muted)">Emirates × Icelandair</span></div><div class="fc-date">週四 2026/10/15</div></div><div class="fc-body"><div class="fc-port"><div class="fc-iata">DUB</div><div class="fc-city">都柏林機場</div><div class="fc-time">14:15</div></div><div class="fc-mid"><div class="fc-duration">~2h 00min</div><div class="fc-arrow">✈ ────</div><div class="fc-aircraft">Boeing 737 MAX 9</div></div><div class="fc-port right"><div class="fc-iata">KEF</div><div class="fc-city">凱夫拉維克國際機場</div><div class="fc-time">15:50</div></div></div><div class="fc-footer"><div class="fc-tag">💺 <span>經濟艙</span></div></div></div>
+
+<!-- ── 區間 ── -->
+<div class="section-head"><div class="line"></div><h2>✈ 區間航班 & 🚂 夜行列車</h2><div class="line"></div></div>
+<div class="flight-card"><div class="fc-header"><div class="fc-airline"><span class="airline-badge ab-finnair">AY 992</span><span style="font-size:11px;color:var(--muted)">Finnair (Jettime A/S)</span></div><div class="fc-date">週二 2026/10/20</div></div><div class="fc-body"><div class="fc-port"><div class="fc-iata">KEF</div><div class="fc-city">Keflavik</div><div class="fc-time">08:35</div></div><div class="fc-mid"><div class="fc-duration">3h 25min</div><div class="fc-arrow">✈ ────</div><div class="fc-aircraft">737-800 Winglets</div></div><div class="fc-port right"><div class="fc-iata">HEL</div><div class="fc-city">赫爾辛基 Vantaa</div><div class="fc-time">15:00</div></div></div><div class="fc-footer"><div class="fc-tag">🔄 <span>同一航廈轉機 60min</span></div></div></div>
+<div class="flight-card"><div class="fc-header"><div class="fc-airline"><span class="airline-badge ab-finnair">AY 535</span><span style="font-size:11px;color:var(--muted)">Finnair (Nordic Reg)</span></div><div class="fc-date">週二 2026/10/20</div></div><div class="fc-body"><div class="fc-port"><div class="fc-iata">HEL</div><div class="fc-city">赫爾辛基 Vantaa</div><div class="fc-time">16:00</div></div><div class="fc-mid"><div class="fc-duration">1h 15min</div><div class="fc-arrow">✈ ────</div><div class="fc-aircraft">Embraer 190</div></div><div class="fc-port right"><div class="fc-iata">RVN</div><div class="fc-city">羅瓦涅米</div><div class="fc-time">17:15</div></div></div><div class="fc-footer"><div class="fc-tag">🛬 <span>接駁至樹屋</span></div></div></div>
+<div class="train-card"><div class="fc-header"><div class="fc-airline"><span class="airline-badge ab-vr">VR PYO 266</span><span style="font-size:11px;color:var(--muted)">北極光夜行列車</span></div><div class="fc-date">週四 2026/10/22</div></div><div class="fc-body"><div class="fc-port"><div class="fc-iata">RVN</div><div class="fc-city">羅瓦涅米車站</div><div class="fc-time">17:52</div></div><div class="fc-mid"><div class="fc-duration">12h 35min</div><div class="fc-arrow">🚂 ────</div><div class="fc-aircraft">Coach 47 · 臥鋪 207/208</div></div><div class="fc-port right"><div class="fc-iata">HEL</div><div class="fc-city">赫爾辛基中央車站</div><div class="fc-time">06:27 <span style="font-size:9px;color:var(--muted)">+1</span></div></div></div><div class="fc-footer"><div class="fc-tag">🛏 <span>Whole Cabin</span></div><div class="fc-tag">📋 <span>TLR-5KB-KIQL</span></div><div class="fc-tag">💰 <span>NT$2,500（憲）</span></div></div></div>
+<div class="flight-card"><div class="fc-header"><div class="fc-airline"><span class="airline-badge ab-finnair">AY 993</span><span style="font-size:11px;color:var(--muted)">Finnair 直營</span></div><div class="fc-date">週五 2026/10/23</div></div><div class="fc-body"><div class="fc-port"><div class="fc-iata">HEL</div><div class="fc-city">赫爾辛基 Vantaa</div><div class="fc-time">15:50</div></div><div class="fc-mid"><div class="fc-duration">3h 40min</div><div class="fc-arrow">✈ ────</div><div class="fc-aircraft">Airbus A319</div></div><div class="fc-port right"><div class="fc-iata">KEF</div><div class="fc-city">Keflavik</div><div class="fc-time">16:30</div></div></div><div class="fc-footer"><div class="fc-tag">📶 <span>機上 Wi-Fi</span></div></div></div>
+
+<!-- ── 回程 ── -->
+<div class="section-head"><div class="line"></div><h2>✈ 回程航班</h2><div class="line"></div></div>
+<div class="flight-card"><div class="fc-header"><div class="fc-airline"><span class="airline-badge ab-icelandair">EK 3358</span><span style="font-size:11px;color:var(--muted)">Emirates × Icelandair</span></div><div class="fc-date">週六 2026/10/24</div></div><div class="fc-body"><div class="fc-port"><div class="fc-iata">KEF</div><div class="fc-city">凱夫拉維克</div><div class="fc-time">07:50</div></div><div class="fc-mid"><div class="fc-duration">2h 45min</div><div class="fc-arrow">✈ ────</div><div class="fc-aircraft">A321 NEO</div></div><div class="fc-port right"><div class="fc-iata">OSL</div><div class="fc-city">奧斯陸</div><div class="fc-time">12:35</div></div></div><div class="fc-footer"><div class="fc-tag">⏱ <span>奧斯陸轉機 2h</span></div></div></div>
+<div class="flight-card"><div class="fc-header"><div class="fc-airline"><span class="airline-badge ab-emirates">EK 160</span><span style="font-size:11px;color:var(--muted)">Emirates</span></div><div class="fc-date">週六 2026/10/24</div></div><div class="fc-body"><div class="fc-port"><div class="fc-iata">OSL</div><div class="fc-city">奧斯陸</div><div class="fc-time">14:35</div></div><div class="fc-mid"><div class="fc-duration">6h 50min</div><div class="fc-arrow">✈ ────</div><div class="fc-aircraft">A350-900</div></div><div class="fc-port right"><div class="fc-iata">DXB</div><div class="fc-city">杜拜</div><div class="fc-time">23:25</div></div></div><div class="fc-footer"><div class="fc-tag">⏱ <span>杜拜轉機 4h15m</span></div></div></div>
+<div class="flight-card"><div class="fc-header"><div class="fc-airline"><span class="airline-badge ab-emirates">EK 366</span><span style="font-size:11px;color:var(--muted)">Emirates</span></div><div class="fc-date">週日 2026/10/25</div></div><div class="fc-body"><div class="fc-port"><div class="fc-iata">DXB</div><div class="fc-city">杜拜</div><div class="fc-time">03:40</div></div><div class="fc-mid"><div class="fc-duration">~8h</div><div class="fc-arrow">✈ ────</div><div class="fc-aircraft">A380-800</div></div><div class="fc-port right"><div class="fc-iata">TPE</div><div class="fc-city">台灣桃園</div><div class="fc-time">15:40 ✅</div></div></div><div class="fc-footer"><div class="fc-tag">🏠 <span>10/25 週日 15:40 抵台</span></div></div></div>
+
+<!-- ── 每日行程 ── -->
+<div class="section-head"><div class="line"></div><h2>📅 每日行程</h2><div class="line"></div></div>
+
+<!-- 10/15 -->
+<div class="day-card">
+  <div class="dc-head"><div class="dc-date">10/15（週四）出發日</div><span class="dc-badge transit">出發</span></div>
+  <div class="dc-body">
+    <div class="event-item"><div class="ev-time">00:30</div><div class="ev-content">
+      <div class="ev-title">✈ TPE → DXB → DUB → KEF 三段去程</div>
+      <div class="ev-flight">
+        <div class="ev-flight-row"><span class="ef-iata">TPE</span><span class="ef-time">00:30</span><span class="ef-arrow">→</span><span class="ef-iata">DXB</span><span class="ef-time">05:15</span><span class="ef-dur">8h45m · A350-900 · EK387</span></div>
+        <div class="ef-info">轉2h10m → EK161 DXB 07:25 → DUB 12:20（7h55m · 777-300ER）</div>
+        <div class="ef-info">轉1h55m → EK3345 DUB 14:15 → KEF 15:50（~2h · 737 MAX 9）</div>
+      </div>
+    </div></div>
+    <div class="event-item"><div class="ev-time">15:50</div><div class="ev-content">
+      <div class="ev-title">🌊 Blue Lagoon → 膠囊旅館過夜</div>
+      <div class="drive-badge">🚗 KEF → Blue Lagoon 20km·20min → 市區 47km·45min</div>
+      <a class="place-card" href="https://www.bluelagoon.com" target="_blank">
+        <div class="place-thumb" data-scene="blueLagoon"></div>
+        <div class="place-info"><div class="place-name">🌊 Blue Lagoon 藍湖溫泉</div><div class="place-desc">地熱溫泉水呈冰藍色，富含矽石泥與藻類，水溫 37–39°C，蒸汽縈繞如夢境</div><div class="place-link">↗ bluelagoon.com</div></div>
+      </a>
+      <div class="ev-cost">NT$4,500（憲）</div>
+      <a class="place-card" href="https://www.capsulehotel.is" target="_blank" style="margin-top:8px">
+        <div class="place-thumb" data-scene="capsuleHotel"></div>
+        <div class="place-info"><div class="place-name">🛸 The Capsule — Git Hub Hostel · Reykjavik</div><div class="place-desc">市中心膠囊旅館，北歐設計感，鄰近主要景點</div><div class="place-link">↗ capsulehotel.is</div></div>
+      </a>
+      <div class="ev-cost">NT$1,700（憲）</div>
+    </div></div>
+  </div>
+</div>
+
+<!-- 10/16 -->
+<div class="day-card">
+  <div class="dc-head"><div class="dc-date">10/16（週五）</div><span class="dc-badge iceland">🧊 冰島南部</span></div>
+  <div class="dc-body">
+    <div class="event-item"><div class="ev-time">07:00</div><div class="ev-content">
+      <div class="ev-title">⭕ 黃金圈 Golden Circle</div>
+      <div class="drive-badge">🚗 Reykjavik → Þingvellir 49km·45min｜全程約 300km·4–5h</div>
+      <a class="place-card" href="https://www.visiticeland.com/article/the-golden-circle/" target="_blank">
+        <div class="place-thumb" data-scene="goldenCircle"></div>
+        <div class="place-info"><div class="place-name">⭕ 黃金圈 Golden Circle</div><div class="place-desc">Þingvellir 國家公園・Geysir 間歇泉每6分鐘噴發・Gullfoss 黃金瀑布</div><div class="place-link">↗ visiticeland.com</div></div>
+      </a>
+    </div></div>
+    <div class="event-item"><div class="ev-time">11:00</div><div class="ev-content">
+      <div class="ev-title">⬛ 黑沙灘 Reynisfjara + Dyrhólaey</div>
+      <div class="drive-badge">🚗 黃金圈終點 → 黑沙灘 190km·2h</div>
+      <a class="place-card" href="https://www.south.is/en/place/reynisfjara-black-sand-beach" target="_blank">
+        <div class="place-thumb" data-scene="blackBeach"></div>
+        <div class="place-info"><div class="place-name">⬛ Reynisfjara 黑沙灘</div><div class="place-desc">玄武岩柱群與浪濤洶湧的黑色沙灘，異世界壯麗景觀</div><div class="place-link">↗ south.is</div></div>
+      </a>
+      <div class="drive-badge" style="margin-top:6px">🚗 黑沙灘 → Dyrhólaey 7km·10min</div>
+    </div></div>
+    <div class="event-item"><div class="ev-time">14:00</div><div class="ev-content">
+      <div class="ev-title">🏔 入住 Hótel Jökulsárlón</div>
+      <div class="drive-badge">🚗 Dyrhólaey → Glacier Lagoon Hotel 200km·2h20min</div>
+      <a class="place-card" href="https://www.glacierlagoon.is" target="_blank">
+        <div class="place-thumb" data-scene="glacierLagoon"></div>
+        <div class="place-info"><div class="place-name">🏔 Hótel Jökulsárlón — Glacier Lagoon Hotel</div><div class="place-desc">緊鄰冰川湖，極光倒映浮冰水面，冰島最夢幻住宿</div><div class="place-link">↗ glacierlagoon.is</div></div>
+      </a>
+      <a class="stay-tag">🏨 NT$7,700</a>
+    </div></div>
+  </div>
+</div>
+
+<!-- 10/17 -->
+<div class="day-card">
+  <div class="dc-head"><div class="dc-date">10/17（週六）</div><span class="dc-badge iceland">🧊 冰島東部</span></div>
+  <div class="dc-body">
+    <div class="event-item"><div class="ev-time">08:00</div><div class="ev-content">
+      <div class="ev-title">🏔 Stokksnes · Vestrahorn</div>
+      <div class="drive-badge">🚗 Glacier Hotel → Stokksnes 60km·45min</div>
+      <a class="place-card" href="https://www.vatnajokulsthjodgardur.is" target="_blank">
+        <div class="place-thumb" data-scene="stokksnes"></div>
+        <div class="place-info"><div class="place-name">🏔 Stokksnes · Vestrahorn 山岬</div><div class="place-desc">Vestrahorn 壯麗山峰倒映黑沙灘，攝影師公認冰島最完美風景角落</div><div class="place-link">↗ 瓦特納冰川國家公園</div></div>
+      </a>
+    </div></div>
+    <div class="event-item"><div class="ev-time">10:00</div><div class="ev-content">
+      <div class="ev-title">🌈 彩虹小鎮 Seyðisfjörður</div>
+      <div class="drive-badge">🚗 Stokksnes → Seyðisfjörður 150km·2h（山路注意天氣）</div>
+      <a class="place-card" href="https://www.visitseydisfjordur.com" target="_blank">
+        <div class="place-thumb" data-scene="seydisfjordur"></div>
+        <div class="place-info"><div class="place-name">🌈 Seyðisfjörður 彩虹小鎮</div><div class="place-desc">峽灣童話小鎮，彩虹石板路通向藍色教堂，山脈瀑布環抱</div><div class="place-link">↗ visitseydisfjordur.com</div></div>
+      </a>
+    </div></div>
+    <div class="event-item"><div class="ev-time">16:00</div><div class="ev-content">
+      <div class="ev-title">🏨 回 Glacier Lagoon Hotel</div>
+      <div class="drive-badge">🚗 Seyðisfjörður → Glacier Hotel 180km·2h10min</div>
+      <a class="stay-tag">🏨 NT$7,700</a>
+    </div></div>
+  </div>
+</div>
+
+<!-- 10/18 -->
+<div class="day-card">
+  <div class="dc-head"><div class="dc-date">10/18（週日）</div><span class="dc-badge iceland">🧊 冰島南部</span></div>
+  <div class="dc-body">
+    <div class="event-item"><div class="ev-time">09:00</div><div class="ev-content">
+      <div class="ev-title">💎 鑽石海灘 Diamond Beach</div>
+      <div class="drive-badge">🚗 Glacier Hotel → Diamond Beach 5km·步行可達</div>
+      <a class="place-card" href="https://www.visiticeland.com/article/jokulsarlon-glacier-lagoon/" target="_blank">
+        <div class="place-thumb" data-scene="diamondBeach"></div>
+        <div class="place-info"><div class="place-name">💎 Diamond Beach 鑽石海灘</div><div class="place-desc">冰川碎冰漂流至黑沙灘，陽光下晶瑩如鑽石散落，攝影師必朝聖絕景</div><div class="place-link">↗ visiticeland.com</div></div>
+      </a>
+    </div></div>
+    <div class="event-item"><div class="ev-time">11:00</div><div class="ev-content">
+      <div class="ev-title">🦜 羽毛大峽谷 Fjaðrárgljúfur</div>
+      <div class="drive-badge">🚗 Diamond Beach → 羽毛大峽谷 130km·1h30min</div>
+      <a class="place-card" href="https://www.south.is/en/place/fjadrargjufur-canyon" target="_blank">
+        <div class="place-thumb" data-scene="featherCanyon"></div>
+        <div class="place-info"><div class="place-name">🦜 Fjaðrárgljúfur 羽毛大峽谷</div><div class="place-desc">100m 深蜿蜒峽谷，翠綠河流潺潺，Justin Bieber MV 拍攝地</div><div class="place-link">↗ south.is</div></div>
+      </a>
+    </div></div>
+    <div class="event-item"><div class="ev-time">晚間</div><div class="ev-content">
+      <div class="ev-title">🏨 入住 Vík 黑沙灘旁</div>
+      <div class="drive-badge">🚗 羽毛大峽谷 → Vík 50km·40min</div>
+      <div class="photo-grid">
+        <a class="place-card" href="https://vikhotel.is" target="_blank">
+          <div class="place-thumb" data-scene="vikHotel"></div>
+          <div class="place-info"><div class="place-name">🏨 基拉酒店（雙人房）</div><div class="place-desc">黑沙灘旁，眺望 Reynisfjall</div><div class="place-link">↗ vikhotel.is</div></div>
+        </a>
+        <a class="place-card" href="https://www.signaturebyvikiceland.com" target="_blank">
+          <div class="place-thumb" data-scene="vikApart"></div>
+          <div class="place-info"><div class="place-name">🏘 Signature By Vík（6人房）</div><div class="place-desc">獨棟公寓，廚房設備齊全，更划算</div><div class="place-link">↗ signaturebyvikiceland.com</div></div>
+        </a>
+      </div>
+      <a class="stay-tag">🏨 NT$6,000 / 人</a>
+    </div></div>
+  </div>
+</div>
+
+<!-- 10/19 -->
+<div class="day-card">
+  <div class="dc-head"><div class="dc-date">10/19（週一）</div><span class="dc-badge iceland">🧊 返回雷克雅維克</span></div>
+  <div class="dc-body">
+    <div class="event-item"><div class="ev-time">上午</div><div class="ev-content">
+      <div class="ev-title">🚗 Vík → Reykjavik</div>
+      <div class="drive-badge">🚗 Vík → Reykjavik 186km·2h20min</div>
+    </div></div>
+    <div class="event-item"><div class="ev-time">中午</div><div class="ev-content">
+      <div class="ev-title">🌊 Sky Lagoon 天空溫泉</div>
+      <div class="drive-badge">🚗 市區 → Sky Lagoon 5km·8min</div>
+      <a class="place-card" href="https://www.skylagoon.com" target="_blank">
+        <div class="place-thumb" data-scene="skyLagoon"></div>
+        <div class="place-info"><div class="place-name">🌊 Sky Lagoon 天空溫泉</div><div class="place-desc">懸崖邊無邊際溫泉池，遠眺大西洋日落，含七步 Skjól 儀式</div><div class="place-link">↗ skylagoon.com</div></div>
+      </a>
+      <div class="ev-cost">NT$4,500（憲）</div>
+    </div></div>
+    <div class="event-item"><div class="ev-time">晚間</div><div class="ev-content">
+      <div class="ev-title">🛸 The Capsule（Git Hub）過夜</div>
+      <a class="place-card" href="https://www.capsulehotel.is" target="_blank">
+        <div class="place-thumb" data-scene="capsuleHotel"></div>
+        <div class="place-info"><div class="place-name">🛸 The Capsule — Git Hub Hostel</div><div class="place-desc">第二晚入住，隔日早起赴 KEF 搭機</div><div class="place-link">↗ capsulehotel.is</div></div>
+      </a>
+      <div class="ev-cost">NT$1,700（憲）</div>
+    </div></div>
+  </div>
+</div>
+
+<!-- 10/20 -->
+<div class="day-card">
+  <div class="dc-head"><div class="dc-date">10/20（週二）</div><span class="dc-badge finland">🌲 移往芬蘭</span></div>
+  <div class="dc-body">
+    <div class="event-item"><div class="ev-time">08:35</div><div class="ev-content">
+      <div class="ev-title">✈ AY992+AY535 KEF→HEL→RVN</div>
+      <div class="drive-badge">🚗 Reykjavik → KEF 機場 47km·45min</div>
+      <div class="ev-flight">
+        <div class="ev-flight-row"><span class="ef-iata">KEF</span><span class="ef-time">08:35</span><span class="ef-arrow">→</span><span class="ef-iata">HEL</span><span class="ef-time">15:00</span><span class="ef-dur">3h25m · 737-800W</span></div>
+        <div class="ef-info">轉機 60min → AY535 HEL 16:00 → RVN 17:15（1h15m · E190）</div>
+      </div>
+    </div></div>
+    <div class="event-item"><div class="ev-time">17:15</div><div class="ev-content">
+      <div class="ev-title">🌲 入住 Arctic TreeHouse Hotel</div>
+      <a class="place-card" href="https://www.arctictreehouse.fi" target="_blank">
+        <div class="place-thumb" data-scene="treeHotel"></div>
+        <div class="place-info"><div class="place-name">🌲 Arctic TreeHouse Hotel 北極樹屋</div><div class="place-desc">松林間玻璃屋，躺在床上仰望極光，芬蘭頂級自然沉浸體驗</div><div class="place-link">↗ arctictreehouse.fi</div></div>
+      </a>
+      <a class="stay-tag">🏨 NT$36,000總 / NT$6,000每人</a>
+    </div></div>
+    <div class="event-item"><div class="ev-time">晚餐</div><div class="ev-content">
+      <div class="ev-title">🦌 Nili Restaurant 北極料理</div>
+      <div class="drive-badge">🚗 TreeHouse → Nili 4km·7min</div>
+      <a class="place-card" href="https://www.nili.fi" target="_blank">
+        <div class="place-thumb" data-scene="niliRestaurant"></div>
+        <div class="place-info"><div class="place-name">🍽 Nili Restaurant</div><div class="place-desc">羅瓦涅米最代表性北極料理，必點馴鹿肉與烤北極紅點鮭</div><div class="place-link">↗ nili.fi</div></div>
+      </a>
+    </div></div>
+  </div>
+</div>
+
+<!-- 10/21 -->
+<div class="day-card">
+  <div class="dc-head"><div class="dc-date">10/21（週三）</div><span class="dc-badge finland">🎅 聖誕老人村</span></div>
+  <div class="dc-body">
+    <div class="event-item"><div class="ev-time">09:30</div><div class="ev-content">
+      <div class="ev-title">🎅 Santa Claus Village</div>
+      <div class="drive-badge">🚗 TreeHouse → 聖誕老人村 8km·10min</div>
+      <a class="place-card" href="https://www.santaclausvillage.info" target="_blank">
+        <div class="place-thumb" data-scene="santaVillage"></div>
+        <div class="place-info"><div class="place-name">🎅 Santa Claus Village 聖誕老人村</div><div class="place-desc">跨越北極圈緯度線・與聖誕老人見面・北極圈郵局寄信・馴鹿雪橇</div><div class="place-link">↗ santaclausvillage.info</div></div>
+      </a>
+    </div></div>
+    <div class="event-item"><div class="ev-time">15:00</div><div class="ev-content">
+      <div class="ev-title">🛸 入住 Santa's Igloos Arctic Circle</div>
+      <a class="place-card" href="https://www.santashotels.fi/hotels/santas-igloos-arctic-circle" target="_blank">
+        <div class="place-thumb" data-scene="igloo"></div>
+        <div class="place-info"><div class="place-name">🛸 Santa's Igloos Arctic Circle</div><div class="place-desc">玻璃圓頂 Igloo，躺在溫暖被窩中直接仰望極光舞動</div><div class="place-link">↗ santashotels.fi</div></div>
+      </a>
+      <div class="ev-cost">NT$5,100（憲）</div>
+    </div></div>
+  </div>
+</div>
+
+<!-- 10/22 -->
+<div class="day-card">
+  <div class="dc-head"><div class="dc-date">10/22（週四）</div><span class="dc-badge finland">🚂 北極光列車</span></div>
+  <div class="dc-body">
+    <div class="event-item"><div class="ev-time">11:00</div><div class="ev-content"><div class="ev-title">☕ Cafe & Bar 21 + 🏛 Arktikum 極圈博物館</div><div class="drive-badge">🚗 Igloos → 市區 8km·10min</div></div></div>
+    <div class="event-item"><div class="ev-time">17:52</div><div class="ev-content">
+      <div class="ev-title">🚂 VR PYO 266 北極光夜行列車出發</div>
+      <div class="drive-badge">🚶 市區 → 羅瓦涅米車站 步行10min</div>
+      <div class="ev-flight">
+        <div class="ev-flight-row"><span class="ef-iata">RVN</span><span class="ef-time">17:52</span><span class="ef-arrow">→</span><span class="ef-iata">HEL</span><span class="ef-time">06:27+1</span><span class="ef-dur">12h35m 臥鋪207/208</span></div>
+        <div class="ef-info">Coach 47 Upstairs · Whole Cabin · TLR-5KB-KIQL</div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- 10/23 -->
+<div class="day-card">
+  <div class="dc-head"><div class="dc-date">10/23（週五）</div><span class="dc-badge transit">🏙 赫爾辛基</span></div>
+  <div class="dc-body">
+    <div class="event-item"><div class="ev-time">06:27</div><div class="ev-content"><div class="ev-title">🚉 抵達赫爾辛基中央車站 · 行李寄放 · 芬蘭早餐</div></div></div>
+    <div class="event-item"><div class="ev-time">09:00</div><div class="ev-content">
+      <div class="ev-title">⛪ 岩石教堂 Temppeliaukio（09:00 開門）</div>
+      <div class="drive-badge">🚶 車站 → 岩石教堂 1.2km·15min</div>
+      <a class="place-card" href="https://www.temppeliaukionkirkko.fi" target="_blank">
+        <div class="place-thumb" data-scene="rockChurch"></div>
+        <div class="place-info"><div class="place-name">⛪ Temppeliaukio 岩石教堂</div><div class="place-desc">鑿入花崗岩巨石的現代教堂，銅條圓頂採光，音效絕佳的建築奇蹟</div><div class="place-link">↗ temppeliaukionkirkko.fi</div></div>
+      </a>
+    </div></div>
+    <div class="event-item"><div class="ev-time">10:30</div><div class="ev-content">
+      <div class="ev-title">⛪ 赫爾辛基大教堂 & 議會廣場</div>
+      <div class="drive-badge">🚶 岩石教堂 → 大教堂 1.8km·22min</div>
+      <a class="place-card" href="https://www.helsingintuomiokirkko.fi" target="_blank">
+        <div class="place-thumb" data-scene="helsinkiCathedral"></div>
+        <div class="place-info"><div class="place-name">⛪ 赫爾辛基大教堂</div><div class="place-desc">白色新古典大教堂俯瞰港灣，五座黑色圓頂天際線</div><div class="place-link">↗ helsingintuomiokirkko.fi</div></div>
+      </a>
+    </div></div>
+    <div class="event-item"><div class="ev-time">11:30</div><div class="ev-content">
+      <div class="ev-title">⛪ 烏斯潘斯基東正教教堂</div>
+      <div class="drive-badge">🚶 大教堂 → 烏斯潘斯基 500m·7min</div>
+      <a class="place-card" href="https://www.ort.fi" target="_blank">
+        <div class="place-thumb" data-scene="uspenski"></div>
+        <div class="place-info"><div class="place-name">⛪ Uspenski 烏斯潘斯基東正教堂</div><div class="place-desc">北歐最大東正教大教堂，磚紅外牆配金色洋蔥圓頂</div><div class="place-link">↗ ort.fi</div></div>
+      </a>
+    </div></div>
+    <div class="event-item"><div class="ev-time">13:00</div><div class="ev-content">
+      <div class="ev-title">🚆 I/P 線 → HEL 機場</div>
+      <div class="drive-badge">🚆 中央車站 → 機場 29km·30min（直達快線）</div>
+    </div></div>
+    <div class="event-item"><div class="ev-time">15:50</div><div class="ev-content">
+      <div class="ev-title">✈ AY993 HEL → KEF</div>
+      <div class="ev-flight">
+        <div class="ev-flight-row"><span class="ef-iata">HEL</span><span class="ef-time">15:50</span><span class="ef-arrow">→</span><span class="ef-iata">KEF</span><span class="ef-time">16:30</span><span class="ef-dur">3h40m · A319 · Wi-Fi</span></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- 10/24-25 -->
+<div class="day-card">
+  <div class="dc-head"><div class="dc-date">10/24–25（週六→週日）</div><span class="dc-badge home">🏠 回程</span></div>
+  <div class="dc-body">
+    <div class="event-item"><div class="ev-time">07:50</div><div class="ev-content">
+      <div class="ev-title">✈ KEF → OSL → DXB → TPE 三段回程</div>
+      <div class="drive-badge">🚗 Reykjavik → KEF 47km·45min</div>
+      <div class="ev-flight">
+        <div class="ev-flight-row"><span class="ef-iata">KEF</span><span class="ef-time">07:50</span><span class="ef-arrow">→</span><span class="ef-iata">OSL</span><span class="ef-time">12:35</span><span class="ef-dur">2h45m · A321NEO · EK3358</span></div>
+        <div class="ef-info">轉2h → EK160 OSL 14:35 → DXB 23:25（6h50m · A350-900）</div>
+        <div class="ef-info">轉4h15m → EK366 DXB 03:40 → TPE 15:40（~8h · A380-800）✅</div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ── 費用 ── -->
+<div class="section-head"><div class="line"></div><h2>💰 費用總覽</h2><div class="line"></div></div>
+<div class="cost-table">
+  <div class="ct-row"><div class="ct-label">冰島機票 <span class="person-tag">邱×2、珊×4</span></div><div class="ct-val">NT$36,000</div></div>
+  <div class="ct-row"><div class="ct-label">芬蘭機票 <span class="person-tag">憲</span></div><div class="ct-val">NT$18,200</div></div>
+  <div class="ct-row"><div class="ct-label">VR 夜行列車 <span class="person-tag">憲</span></div><div class="ct-val">NT$2,500</div></div>
+  <div class="ct-row"><div class="ct-label">租車 <span class="person-tag">珊</span></div><div class="ct-val">NT$11,000</div></div>
+  <div class="ct-row"><div class="ct-label">Blue Lagoon <span class="person-tag">憲</span></div><div class="ct-val">NT$4,500</div></div>
+  <div class="ct-row"><div class="ct-label">The Capsule × 2 <span class="person-tag">憲</span></div><div class="ct-val">NT$3,400</div></div>
+  <div class="ct-row"><div class="ct-label">Sky Lagoon <span class="person-tag">憲</span></div><div class="ct-val">NT$4,500</div></div>
+  <div class="ct-row"><div class="ct-label">冰川湖行程</div><div class="ct-val">NT$4,000</div></div>
+  <div class="ct-row"><div class="ct-label">Hótel Jökulsárlón × 2 晚</div><div class="ct-val">NT$15,400</div></div>
+  <div class="ct-row"><div class="ct-label">黑沙灘旁住宿（Vík）</div><div class="ct-val">NT$6,000/人</div></div>
+  <div class="ct-row"><div class="ct-label">Arctic TreeHouse Hotel</div><div class="ct-val">NT$6,000/人</div></div>
+  <div class="ct-row"><div class="ct-label">Santa's Igloos <span class="person-tag">憲</span></div><div class="ct-val">NT$5,100</div></div>
+  <div class="ct-row total"><div class="ct-label">✅ 已知列出總計</div><div class="ct-val">NT$85,200</div></div>
+  <div class="ct-row"><div class="ct-label">⚠️ 尚未計入</div><div class="ct-val" style="color:#ff9999">NT$31,400</div></div>
+  <div class="ct-row over"><div class="ct-label">🚨 超出預算</div><div class="ct-val">NT$6,600</div></div>
+</div>
+
+<div style="text-align:center;margin-top:50px;color:rgba(255,255,255,.13);font-size:11px;letter-spacing:3px;font-family:'Cormorant Garamond',serif;font-style:italic;">
+  ✦ 小華出門去 · Iceland × Finland · October 2026 ✦
+</div>
+</div><!-- /container -->
+
+<!-- ═══════════════════════════════════
+     LEAFLET + ROUTE ANIMATION + SVG SCENES
+═══════════════════════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+<script>
+/* ══════════════════════════════
+   LEAFLET MAP INIT
+══════════════════════════════ */
+const map = L.map('leaflet-map', {
+  center: [45, 35],
+  zoom: 3,
+  zoomControl: false,
+  attributionControl: true,
+  scrollWheelZoom: true,
+  dragging: true,
+  doubleClickZoom: true,
+});
+
+// CartoDB Dark Matter — dark, elegant, no labels clutter
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/">CARTO</a>',
+  subdomains: 'abcd',
+  maxZoom: 19,
+  opacity: 0.92,
+}).addTo(map);
+
+/* ══════════════════════════════
+   CITY DEFINITIONS (lat/lng)
+══════════════════════════════ */
+const CITIES = {
+  TPE: { ll: [25.08, 121.23], label: 'TPE 台北',        color:'#ffd700', iata:'TPE' },
+  DXB: { ll: [25.25,  55.36], label: 'DXB 杜拜',        color:'#e74c3c', iata:'DXB' },
+  DUB: { ll: [53.42,  -6.27], label: 'DUB 都柏林',      color:'#e67e22', iata:'DUB' },
+  KEF: { ll: [63.99, -22.62], label: 'KEF 雷克雅維克',   color:'#4ecdc4', iata:'KEF' },
+  HEL: { ll: [60.32,  24.97], label: 'HEL 赫爾辛基',    color:'#4ecdc4', iata:'HEL' },
+  RVN: { ll: [66.56,  25.83], label: 'RVN 羅瓦涅米',    color:'#96e6a1', iata:'RVN' },
+  OSL: { ll: [60.20,  11.08], label: 'OSL 奧斯陸',      color:'#f39c12', iata:'OSL' },
+};
+
+/* ── Custom pulsing marker HTML ── */
+function makeMarker(city, cfg){
+  const isHome = city === 'TPE';
+  const isTrain = city === 'RVN';
+  const div = document.createElement('div');
+  div.style.cssText = `position:relative;width:0;height:0;`;
+  div.innerHTML = `
+    <div style="
+      position:absolute;transform:translate(-50%,-50%);
+      width:${isHome?16:12}px;height:${isHome?16:12}px;
+      border-radius:50%;
+      background:${cfg.color};
+      box-shadow:0 0 0 3px ${cfg.color}44, 0 0 12px ${cfg.color}88;
+      animation:dotP 2s ease-in-out infinite;
+    "></div>
+    <div style="
+      position:absolute;top:-28px;left:50%;transform:translateX(-50%);
+      background:rgba(6,11,22,.88);border:1px solid ${cfg.color}66;
+      border-radius:6px;padding:2px 8px;
+      font-size:9px;font-weight:700;color:#fff;
+      white-space:nowrap;font-family:Nunito,sans-serif;letter-spacing:.5px;
+      pointer-events:none;
+    ">${cfg.label}</div>
+    ${isHome ? `<div style="position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid ${cfg.color}55;animation:dotRipple 2s linear infinite;"></div>` : ''}
+  `;
+  return L.marker(cfg.ll, {
+    icon: L.divIcon({ html: div.outerHTML, className:'', iconSize:[0,0], iconAnchor:[0,0] }),
+    interactive: false,
+    zIndexOffset: 1000,
+  });
+}
+
+// Add markers after map is ready
+Object.entries(CITIES).forEach(([k,v]) => makeMarker(k,v).addTo(map));
+
+// Add keyframes for marker animation via style tag
+const styleEl = document.createElement('style');
+styleEl.textContent = `
+@keyframes dotP{0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-50%,-50%) scale(1.4);}}
+@keyframes dotRipple{0%{transform:translate(-50%,-50%) scale(1);opacity:.8;}100%{transform:translate(-50%,-50%) scale(2.5);opacity:0;}}
+`;
+document.head.appendChild(styleEl);
+
+/* ══════════════════════════════
+   CANVAS ROUTE ANIMATION
+══════════════════════════════ */
+const canvas = document.getElementById('route-canvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas(){
+  const hero = document.getElementById('map-hero');
+  canvas.width  = hero.offsetWidth;
+  canvas.height = hero.offsetHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', () => { resizeCanvas(); map.invalidateSize(); });
+
+// Convert lat/lng to canvas pixel using Leaflet's projection
+function ll2px(lat, lng){
+  const pt = map.latLngToContainerPoint([lat, lng]);
+  return [pt.x, pt.y];
+}
+
+// Great-circle intermediate point for arc rendering
+function gcMid(ll1, ll2, fraction, bend){
+  // Simple spherical midpoint with perpendicular offset for arc
+  const lat  = ll1[0] + (ll2[0]-ll1[0]) * fraction;
+  const lng  = ll1[1] + (ll2[1]-ll1[1]) * fraction;
+  // Perpendicular nudge in canvas space
+  const p1 = ll2px(ll1[0], ll1[1]);
+  const p2 = ll2px(ll2[0], ll2[1]);
+  const mx = (p1[0]+p2[0])/2, my = (p1[1]+p2[1])/2;
+  const dx = p2[0]-p1[0], dy = p2[1]-p1[1];
+  const len = Math.hypot(dx, dy) || 1;
+  return [mx - dy/len * len * bend, my + dx/len * len * bend];
+}
+
+// Quadratic bezier point
+function qBez(p0, cp, p1, t){
+  return [
+    (1-t)*(1-t)*p0[0] + 2*(1-t)*t*cp[0] + t*t*p1[0],
+    (1-t)*(1-t)*p0[1] + 2*(1-t)*t*cp[1] + t*t*p1[1],
+  ];
+}
+
+/* Route definitions — [fromKey, toKey, color, label, isTrain, phase] */
+const ROUTES = [
+  ['TPE','DXB','#e74c3c','EK387',  false, 0.00],
+  ['DXB','DUB','#e67e22','EK161',  false, 0.08],
+  ['DUB','KEF','#e67e22','EK3345', false, 0.16],
+  ['KEF','HEL','#4ecdc4','AY992',  false, 0.28],
+  ['HEL','RVN','#96e6a1','AY535',  false, 0.35],
+  ['RVN','HEL','#00c853','VR266',  true,  0.43],
+  ['HEL','KEF','#45b7d1','AY993',  false, 0.53],
+  ['KEF','OSL','#f39c12','EK3358', false, 0.63],
+  ['OSL','DXB','#e74c3c','EK160',  false, 0.73],
+  ['DXB','TPE','#e74c3c','EK366',  false, 0.83],
+];
+
+let T = 0, lastTS = 0;
+
+function drawRoutes(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  ROUTES.forEach(([from, to, color, label, isTrain, phase]) => {
+    const ll1 = CITIES[from].ll;
+    const ll2 = CITIES[to].ll;
+    const p0  = ll2px(ll1[0], ll1[1]);
+    const p1  = ll2px(ll2[0], ll2[1]);
+    const cp  = gcMid(ll1, ll2, 0.5, isTrain ? 0.08 : 0.28);
+
+    // ── dim static trail ──
+    ctx.beginPath();
+    ctx.moveTo(p0[0], p0[1]);
+    ctx.quadraticCurveTo(cp[0], cp[1], p1[0], p1[1]);
+    ctx.strokeStyle = color + '30';
+    ctx.lineWidth   = isTrain ? 1.5 : 1.2;
+    ctx.setLineDash(isTrain ? [5,5] : []);
+    ctx.shadowBlur  = 0;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // ── animated lit trail ──
+    let lt = ((T - phase) % 1 + 1) % 1;
+    if(lt > 0.68) lt = 0.68;
+    const drawT = lt / 0.68;
+
+    if(drawT > 0.01){
+      const steps = 50;
+      ctx.beginPath();
+      for(let i=0; i<=steps; i++){
+        const tt = (i/steps) * drawT;
+        const [x,y] = qBez(p0, cp, p1, tt);
+        i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth   = isTrain ? 2.5 : 2;
+      ctx.setLineDash(isTrain ? [7,4] : []);
+      ctx.shadowBlur  = 8;
+      ctx.shadowColor = color;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.shadowBlur  = 0;
+
+      // tip dot
+      const [tx,ty] = qBez(p0, cp, p1, drawT);
+      ctx.beginPath();
+      ctx.arc(tx, ty, isTrain?5:4.5, 0, Math.PI*2);
+      ctx.fillStyle   = color;
+      ctx.shadowBlur  = 14;
+      ctx.shadowColor = color;
+      ctx.fill();
+      ctx.shadowBlur  = 0;
+
+      // plane/train emoji near tip
+      ctx.font = `bold 13px Nunito,sans-serif`;
+      ctx.fillStyle = color;
+      ctx.shadowBlur = 4;
+      ctx.shadowColor = 'rgba(0,0,0,.8)';
+      ctx.fillText(isTrain ? '🚂' : '✈', tx+7, ty-5);
+
+      // label
+      ctx.font = `700 9px Nunito,sans-serif`;
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      ctx.shadowBlur = 3;
+      ctx.shadowColor = 'rgba(0,0,0,.9)';
+      ctx.fillText(label, tx+7, ty+9);
+      ctx.shadowBlur = 0;
+    }
+  });
+}
+
+function animLoop(ts){
+  const dt = Math.min((ts - lastTS)/1000, 0.05);
+  lastTS = ts;
+  T = (T + dt * 0.1) % 1;
+  drawRoutes();
+  requestAnimationFrame(animLoop);
+}
+
+// Start after Leaflet tiles load
+map.whenReady(()=>{
+  setTimeout(()=>{ requestAnimationFrame(animLoop); }, 400);
+});
+
+// Redraw on map move/zoom
+map.on('move zoom', drawRoutes);
+
+/* ══════════════════════════════
+   SVG SCENE ILLUSTRATIONS
+══════════════════════════════ */
+    const [px,py] = cities[key];
+    return [px * canvas.width, py * canvas.height];
+  }
+
+  // Outbound: TPE→DXB→DUB→KEF (red/orange, airplane ✈)
+  // Internal: KEF→HEL→RVN (teal, airplane)
+  // Train:    RVN→HEL (green dashed, train)
+  // Return:   HEL→KEF (teal), KEF→OSL→DXB→TPE (orange)
+
+  const ROUTES = [
+    { from:'TPE', to:'DXB', color:'#e74c3c', icon:'✈', label:'EK387', phase:0 },
+    { from:'DXB', to:'DUB', color:'#e67e22', icon:'✈', label:'EK161', phase:0.1 },
+    { from:'DUB', to:'KEF', color:'#e67e22', icon:'✈', label:'EK3345', phase:0.2 },
+    { from:'KEF', to:'HEL', color:'#4ecdc4', icon:'✈', label:'AY992', phase:0.35 },
+    { from:'HEL', to:'RVN', color:'#4ecdc4', icon:'✈', label:'AY535', phase:0.42 },
+    { from:'RVN', to:'HEL', color:'#00c853', icon:'🚂', label:'VR266', phase:0.5, train:true },
+    { from:'HEL', to:'KEF', color:'#45b7d1', icon:'✈', label:'AY993', phase:0.6 },
+    { from:'KEF', to:'OSL', color:'#f39c12', icon:'✈', label:'EK3358', phase:0.72 },
+    { from:'OSL', to:'DXB', color:'#e74c3c', icon:'✈', label:'EK160', phase:0.8 },
+    { from:'DXB', to:'TPE', color:'#e74c3c', icon:'✈', label:'EK366', phase:0.9 },
+  ];
+
+  // Control point for arc (midpoint elevated)
+  function arc(p1, p2, bend=0.35){
+    const mx = (p1[0]+p2[0])/2;
+    const my = (p1[1]+p2[1])/2;
+    const dx = p2[0]-p1[0], dy = p2[1]-p1[1];
+    const len = Math.sqrt(dx*dx+dy*dy);
+    const nx = -dy/len, ny = dx/len;
+    return [mx + nx*len*bend, my + ny*len*bend];
+  }
+
+  function pointOnBezier(p0,cp,p1,t){
+    const x = (1-t)*(1-t)*p0[0] + 2*(1-t)*t*cp[0] + t*t*p1[0];
+    const y = (1-t)*(1-t)*p0[1] + 2*(1-t)*t*cp[1] + t*t*p1[1];
+    return [x,y];
+  }
+
+  let T = 0; // global time 0..1 cycling
+
+  function drawRoutes(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ROUTES.forEach(route => {
+      const p0 = pos(route.from);
+      const p1 = pos(route.to);
+      const cp = arc(p0,p1, route.train ? 0.15 : 0.32);
+
+      // Draw full dim path
+      ctx.beginPath();
+      ctx.moveTo(p0[0],p0[1]);
+      ctx.quadraticCurveTo(cp[0],cp[1],p1[0],p1[1]);
+      ctx.strokeStyle = route.color+'44';
+      ctx.lineWidth = 1.2;
+      if(route.train){ ctx.setLineDash([5,5]); } else { ctx.setLineDash([]); }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw animated portion
+      // Each route animates at different phases
+      // Calculate local t based on global T and phase offset
+      const speed = 0.4; // cycles per second if T goes at 1/sec
+      const phaseOffset = route.phase;
+      // local t cycles 0..1
+      let lt = ((T - phaseOffset) % 1 + 1) % 1;
+      // Only draw when lt in [0,0.7] (animate, then pause)
+      if(lt > 0.7) lt = 0.7;
+      const drawT = lt / 0.7; // 0..1
+
+      // Draw lit trail
+      if(drawT > 0){
+        const steps = 40;
+        ctx.beginPath();
+        for(let i=0;i<=steps;i++){
+          const tt = (i/steps)*drawT;
+          const [x,y] = pointOnBezier(p0,cp,p1,tt);
+          i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+        }
+        ctx.strokeStyle = route.color;
+        ctx.lineWidth = route.train ? 2 : 1.8;
+        if(route.train){ ctx.setLineDash([6,4]); } else { ctx.setLineDash([]); }
+        ctx.shadowBlur = 6;
+        ctx.shadowColor = route.color;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.shadowBlur = 0;
+
+        // Moving dot at tip
+        const [tx,ty] = pointOnBezier(p0,cp,p1,drawT);
+        ctx.beginPath();
+        ctx.arc(tx,ty,4,0,Math.PI*2);
+        ctx.fillStyle = route.color;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = route.color;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Small label near dot
+        ctx.font = 'bold 9px Nunito,sans-serif';
+        ctx.fillStyle = route.color;
+        ctx.fillText(route.label, tx+6, ty-5);
+      }
+    });
+  }
+
+  let lastTime = 0;
+  function loop(ts){
+    const dt = (ts - lastTime)/1000;
+    lastTime = ts;
+    T = (T + dt * 0.12) % 1; // slow cycle
+    drawRoutes();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ── SVG SCENE ILLUSTRATIONS ── */
+const SCENES = {
+blueLagoon:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bl_sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a3a5c"/><stop offset="100%" stop-color="#2d6a8f"/></linearGradient><linearGradient id="bl_w" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38b4c8"/><stop offset="100%" stop-color="#1d7a90"/></linearGradient></defs><rect width="400" height="155" fill="url(#bl_sky)"/><ellipse cx="60" cy="28" rx="80" ry="22" fill="rgba(255,255,255,.07)"/><ellipse cx="320" cy="18" rx="60" ry="16" fill="rgba(255,255,255,.05)"/><rect x="0" y="88" width="400" height="67" fill="url(#bl_w)"/><ellipse cx="200" cy="88" rx="400" ry="11" fill="#4ecdc4" opacity=".3"/><rect x="0" y="68" width="55" height="28" fill="#1a1a1a" rx="4"/><rect x="48" y="58" width="75" height="33" fill="#222" rx="3"/><rect x="288" y="62" width="112" height="28" fill="#1a1a1a" rx="4"/><rect x="328" y="52" width="72" height="34" fill="#222" rx="3"/><rect x="142" y="72" width="118" height="24" fill="#1a1a1a" rx="3"/><ellipse cx="95" cy="70" rx="11" ry="28" fill="rgba(255,255,255,.08)" transform="rotate(-10 95 70)"/><ellipse cx="155" cy="63" rx="9" ry="23" fill="rgba(255,255,255,.07)" transform="rotate(5 155 63)"/><ellipse cx="248" cy="66" rx="13" ry="30" fill="rgba(255,255,255,.07)"/><ellipse cx="310" cy="58" rx="9" ry="26" fill="rgba(255,255,255,.06)"/><line x1="28" y1="108" x2="78" y2="108" stroke="rgba(255,255,255,.14)" stroke-width="1"/><line x1="148" y1="118" x2="218" y2="118" stroke="rgba(255,255,255,.11)" stroke-width="1.5"/><line x1="278" y1="103" x2="358" y2="103" stroke="rgba(255,255,255,.1)" stroke-width="1"/><text x="200" y="150" text-anchor="middle" fill="rgba(255,255,255,.22)" font-size="9" font-family="sans-serif">BLUE LAGOON · REYKJANES</text></svg>`,
+
+goldenCircle:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gc_sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3a7fc1"/><stop offset="60%" stop-color="#b8d8f0"/></linearGradient><linearGradient id="gc_g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a7c3f"/><stop offset="100%" stop-color="#2d5a2d"/></linearGradient></defs><rect width="400" height="155" fill="url(#gc_sky)"/><ellipse cx="320" cy="33" rx="50" ry="18" fill="rgba(255,255,255,.7)"/><ellipse cx="80" cy="23" rx="40" ry="14" fill="rgba(255,255,255,.5)"/><rect x="0" y="98" width="400" height="57" fill="url(#gc_g)"/><polygon points="160,98 180,38 200,98" fill="#2a4a2a"/><polygon points="180,98 205,28 230,98" fill="#1e3a1e"/><rect x="193" y="18" width="16" height="80" fill="rgba(200,230,255,.9)" rx="5"/><ellipse cx="201" cy="18" rx="17" ry="9" fill="rgba(200,230,255,.95)"/><ellipse cx="201" cy="12" rx="13" ry="7" fill="rgba(220,240,255,.9)"/><ellipse cx="201" cy="6" rx="9" ry="6" fill="rgba(240,248,255,.85)"/><ellipse cx="201" cy="1" rx="6" ry="5" fill="rgba(255,255,255,.8)"/><ellipse cx="201" cy="98" rx="38" ry="7" fill="rgba(200,230,255,.4)"/><rect x="318" y="58" width="7" height="38" fill="rgba(200,230,255,.7)" rx="2"/><ellipse cx="321" cy="96" rx="14" ry="4" fill="rgba(200,230,255,.4)"/><text x="200" y="150" text-anchor="middle" fill="rgba(255,255,255,.35)" font-size="9" font-family="sans-serif">GEYSIR · GOLDEN CIRCLE</text></svg>`,
+
+blackBeach:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bb_sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2c3e50"/><stop offset="100%" stop-color="#4a6a8a"/></linearGradient><linearGradient id="bb_w" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6aaabf"/><stop offset="100%" stop-color="#3a7a9a"/></linearGradient></defs><rect width="400" height="155" fill="url(#bb_sky)"/><ellipse cx="100" cy="28" rx="70" ry="18" fill="rgba(255,255,255,.12)"/><ellipse cx="300" cy="38" rx="50" ry="14" fill="rgba(255,255,255,.09)"/><rect x="0" y="68" width="400" height="48" fill="url(#bb_w)"/><path d="M0 78 Q50 70 100 78 Q150 86 200 78 Q250 70 300 78 Q350 86 400 78" stroke="rgba(255,255,255,.4)" stroke-width="2" fill="none"/><path d="M0 88 Q60 81 120 88 Q180 95 240 88 Q300 81 360 88 L400 88" stroke="rgba(255,255,255,.22)" stroke-width="1.5" fill="none"/><path d="M0 114 Q100 108 200 111 Q300 114 400 108 L400 155 L0 155 Z" fill="#1a1a1a"/><path d="M0 111 Q100 106 200 108 Q300 111 400 106 L400 116 Q300 121 200 118 Q100 115 0 118 Z" fill="#252525"/><rect x="18" y="58" width="13" height="53" fill="#1e1e1e" rx="2"/><rect x="36" y="48" width="11" height="63" fill="#252525" rx="2"/><rect x="51" y="56" width="9" height="55" fill="#1e1e1e" rx="2"/><rect x="65" y="43" width="13" height="68" fill="#222" rx="2"/><rect x="82" y="53" width="10" height="58" fill="#1e1e1e" rx="2"/><rect x="318" y="53" width="11" height="58" fill="#1e1e1e" rx="2"/><rect x="333" y="43" width="13" height="68" fill="#252525" rx="2"/><rect x="351" y="56" width="9" height="55" fill="#222" rx="2"/><rect x="365" y="48" width="12" height="63" fill="#1e1e1e" rx="2"/><rect x="381" y="58" width="9" height="53" fill="#252525" rx="2"/><ellipse cx="180" cy="113" rx="48" ry="4" fill="rgba(255,255,255,.14)"/><text x="200" y="150" text-anchor="middle" fill="rgba(255,255,255,.28)" font-size="9" font-family="sans-serif">REYNISFJARA · BLACK SAND BEACH</text></svg>`,
+
+glacierLagoon:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gl_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a2a3a"/><stop offset="100%" stop-color="#2a4a6a"/></linearGradient><linearGradient id="gl_w" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5ab5d0"/><stop offset="100%" stop-color="#2a7a9a"/></linearGradient></defs><rect width="400" height="155" fill="url(#gl_s)"/><path d="M0 48 Q50 25 100 42 Q160 19 230 35 Q300 15 370 29 Q388 17 400 18 L400 58 L0 58 Z" fill="#d8eef8" opacity=".88"/><path d="M0 52 Q60 38 120 55 Q200 36 280 52 Q360 35 400 50 L400 58 L0 58 Z" fill="#e8f4fc"/><rect x="0" y="92" width="400" height="63" fill="url(#gl_w)"/><line x1="0" y1="102" x2="400" y2="102" stroke="rgba(255,255,255,.11)" stroke-width="1"/><path d="M-20 48 Q100 28 200 43 Q300 58 420 43" stroke="rgba(78,205,196,.28)" stroke-width="8" fill="none"/><path d="M-20 62 Q120 45 220 58 Q320 70 420 55" stroke="rgba(150,230,161,.18)" stroke-width="5" fill="none"/><polygon points="38,90 68,83 88,90 73,98 48,98" fill="#d8f0fa"/><polygon points="128,92 153,86 168,93 158,100 138,100" fill="#c8e8f8"/><polygon points="218,88 248,81 268,89 258,98 233,98" fill="#e0f4fa"/><polygon points="308,91 333,85 353,92 343,100 318,100" fill="#d0ecf8"/><ellipse cx="98" cy="108" rx="17" ry="6" fill="rgba(220,240,252,.8)"/><ellipse cx="198" cy="116" rx="13" ry="5" fill="rgba(220,240,252,.7)"/><ellipse cx="288" cy="106" rx="19" ry="6" fill="rgba(220,240,252,.75)"/><rect x="158" y="75" width="84" height="20" fill="#2a3a4a" rx="2"/><rect x="168" y="65" width="64" height="14" fill="#1e2e3e" rx="1"/><rect x="176" y="79" width="7" height="9" fill="#4ecdc4" opacity=".4"/><rect x="193" y="79" width="7" height="9" fill="#4ecdc4" opacity=".4"/><rect x="210" y="79" width="7" height="9" fill="#4ecdc4" opacity=".4"/><text x="200" y="150" text-anchor="middle" fill="rgba(255,255,255,.28)" font-size="9" font-family="sans-serif">JÖKULSÁRLÓN GLACIER LAGOON</text></svg>`,
+
+stokksnes:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="st_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1c2e40"/><stop offset="100%" stop-color="#3a5a7a"/></linearGradient></defs><rect width="400" height="155" fill="url(#st_s)"/><polygon points="160,8 280,8 350,93 300,93 240,38 200,78 150,93 80,93" fill="#2a2a30"/><polygon points="200,28 260,28 310,93 255,93 230,53 205,78 185,93 145,93" fill="#353540"/><polygon points="220,18 255,18 290,93 260,93 245,43 228,68 215,93 190,93" fill="#1e1e25"/><polygon points="240,18 255,18 262,36 248,28 238,33" fill="rgba(255,255,255,.7)"/><polygon points="220,20 228,16 232,28 224,33" fill="rgba(255,255,255,.5)"/><rect x="0" y="93" width="400" height="28" fill="#111"/><path d="M0 93 Q80 88 160 93 Q240 98 320 93 Q360 90 400 93 L400 103 Q300 106 200 103 Q100 100 0 103 Z" fill="#1a1a1a"/><polygon points="160,123 280,123 340,133 285,133 230,128 195,131 148,133 80,133" fill="rgba(42,42,48,.6)"/><rect x="0" y="123" width="400" height="32" fill="#2a4a6a" opacity=".7"/><path d="M0 128 Q50 123 100 128 Q150 133 200 128 Q250 123 300 128 Q350 133 400 128" stroke="rgba(255,255,255,.2)" stroke-width="1.5" fill="none"/><ellipse cx="70" cy="23" rx="80" ry="20" fill="rgba(80,100,130,.4)"/><ellipse cx="330" cy="28" rx="60" ry="16" fill="rgba(80,100,130,.3)"/><text x="200" y="150" text-anchor="middle" fill="rgba(255,255,255,.28)" font-size="9" font-family="sans-serif">STOKKSNES · VESTRAHORN MOUNTAIN</text></svg>`,
+
+seydisfjordur:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="se_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a7aaa"/><stop offset="100%" stop-color="#8abcd4"/></linearGradient><linearGradient id="se_m" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3a6a3a"/><stop offset="100%" stop-color="#2a5a2a"/></linearGradient></defs><rect width="400" height="155" fill="url(#se_s)"/><polygon points="0,0 0,108 80,58 160,78 240,48 320,73 400,38 400,0" fill="url(#se_m)"/><polygon points="0,78 80,48 160,66 240,38 320,60 400,28 400,108 0,108" fill="#2a5a2a"/><rect x="0" y="106" width="400" height="49" fill="#6aaac0"/><line x1="0" y1="116" x2="400" y2="116" stroke="rgba(255,255,255,.14)" stroke-width="1"/><path d="M120 106 L280 106" stroke="#e74c3c" stroke-width="4"/><path d="M120 102 L280 102" stroke="#e67e22" stroke-width="3"/><path d="M120 98 L280 98" stroke="#f1c40f" stroke-width="3"/><path d="M120 94 L280 94" stroke="#2ecc71" stroke-width="3"/><path d="M120 90 L280 90" stroke="#3498db" stroke-width="3"/><path d="M120 86 L280 86" stroke="#9b59b6" stroke-width="3"/><rect x="185" y="70" width="30" height="30" fill="#2980b9"/><polygon points="185,70 200,54 215,70" fill="#2471a3"/><rect x="196" y="82" width="8" height="18" fill="#1a5a8a"/><rect x="110" y="88" width="22" height="20" fill="#e74c3c"/><polygon points="110,88 121,80 132,88" fill="#c0392b"/><rect x="138" y="91" width="20" height="17" fill="#f39c12"/><polygon points="138,91 148,83 158,91" fill="#e67e22"/><rect x="242" y="89" width="22" height="19" fill="#27ae60"/><polygon points="242,89 253,81 264,89" fill="#229954"/><rect x="270" y="91" width="20" height="17" fill="#8e44ad"/><polygon points="270,91 280,83 290,91" fill="#7d3c98"/><text x="200" y="150" text-anchor="middle" fill="rgba(255,255,255,.45)" font-size="9" font-family="sans-serif">SEYÐISFJÖRÐUR · RAINBOW TOWN</text></svg>`,
+
+diamondBeach:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="db_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2c3e50"/><stop offset="100%" stop-color="#546e82"/></linearGradient></defs><rect width="400" height="155" fill="url(#db_s)"/><ellipse cx="150" cy="28" rx="100" ry="20" fill="rgba(255,255,255,.08)"/><ellipse cx="340" cy="18" rx="70" ry="15" fill="rgba(255,255,255,.06)"/><polygon points="0,53 50,26 100,43 160,20 230,36 300,16 370,30 400,18 400,58 0,58" fill="#d8eef8" opacity=".85"/><rect x="0" y="88" width="400" height="33" fill="#3a6a88" opacity=".85"/><path d="M0 93 Q60 86 120 93 Q180 100 240 93 Q300 86 360 93 L400 96" stroke="rgba(255,255,255,.24)" stroke-width="2" fill="none"/><path d="M0 120 Q100 114 200 118 Q300 122 400 116 L400 155 L0 155 Z" fill="#111"/><path d="M0 118 Q100 112 200 116 Q300 120 400 114 L400 124 Q300 128 200 124 Q100 120 0 126 Z" fill="#1a1a1a"/><polygon points="48,116 57,106 65,116 59,123 50,122" fill="rgba(200,235,255,.92)"/><polygon points="88,118 95,110 102,118 97,124 90,123" fill="rgba(220,245,255,.85)"/><polygon points="143,114 153,105 161,114 155,122 146,121" fill="rgba(210,240,255,.9)"/><polygon points="198,117 206,109 213,117 208,124 200,123" fill="rgba(200,235,255,.88)"/><polygon points="248,115 256,107 263,115 258,122 250,121" fill="rgba(215,242,255,.9)"/><polygon points="298,118 304,111 310,118 306,124 300,124" fill="rgba(205,238,255,.85)"/><polygon points="348,114 356,106 362,114 358,122 350,121" fill="rgba(220,245,255,.9)"/><circle cx="73" cy="120" r="3" fill="rgba(220,245,255,.7)"/><circle cx="173" cy="123" r="2.5" fill="rgba(210,240,255,.65)"/><circle cx="273" cy="120" r="3" fill="rgba(225,248,255,.7)"/><circle cx="53" cy="110" r="2" fill="rgba(255,255,255,.9)"/><circle cx="153" cy="108" r="1.5" fill="rgba(255,255,255,.85)"/><circle cx="253" cy="109" r="2" fill="rgba(255,255,255,.9)"/><text x="200" y="150" text-anchor="middle" fill="rgba(255,255,255,.28)" font-size="9" font-family="sans-serif">DIAMOND BEACH · JÖKULSÁRLÓN</text></svg>`,
+
+featherCanyon:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fc_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5a8a5a"/><stop offset="100%" stop-color="#3a6a3a"/></linearGradient><linearGradient id="fc_w" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8B6914"/><stop offset="100%" stop-color="#A0782A"/></linearGradient></defs><rect width="400" height="155" fill="url(#fc_s)"/><path d="M0,0 Q30,18 20,48 Q10,78 30,118 Q40,142 0,155 Z" fill="url(#fc_w)"/><path d="M0,0 Q50,28 40,68 Q30,98 50,138 Q55,150 0,155 Z" fill="#9b7520" opacity=".7"/><path d="M400,0 Q370,18 380,48 Q390,78 370,118 Q360,142 400,155 Z" fill="url(#fc_w)"/><path d="M400,0 Q350,28 360,68 Q370,98 350,138 Q345,150 400,155 Z" fill="#9b7520" opacity=".7"/><path d="M0,58 Q35,53 30,78 Q25,93 0,98 Z" fill="#4a7a3a" opacity=".8"/><path d="M400,48 Q365,46 368,70 Q370,86 400,88 Z" fill="#4a7a3a" opacity=".7"/><path d="M120,155 Q140,128 150,98 Q160,73 155,48 Q152,28 160,0" stroke="#4a9ad4" stroke-width="16" fill="none" opacity=".7"/><path d="M125,155 Q145,130 155,100 Q164,75 159,50 Q156,30 162,0" stroke="#7abce8" stroke-width="7" fill="none" opacity=".5"/><ellipse cx="100" cy="138" rx="38" ry="14" fill="#3a6a3a"/><ellipse cx="200" cy="148" rx="48" ry="11" fill="#4a7a4a"/><ellipse cx="308" cy="140" rx="43" ry="13" fill="#3a6a3a"/><ellipse cx="200" cy="4" rx="248" ry="18" fill="#5a8a5a"/><rect x="58" y="0" width="282" height="13" fill="#6aaccc" opacity=".5"/><text x="200" y="152" text-anchor="middle" fill="rgba(255,255,255,.38)" font-size="9" font-family="sans-serif">FJAÐRÁRGLJÚFUR CANYON</text></svg>`,
+
+skyLagoon:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sl_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff7c4a"/><stop offset="40%" stop-color="#ff9a6c"/><stop offset="100%" stop-color="#1a3a5c"/></linearGradient><linearGradient id="sl_w" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a6a8a"/><stop offset="100%" stop-color="#1a4a6a"/></linearGradient></defs><rect width="400" height="155" fill="url(#sl_s)"/><ellipse cx="200" cy="83" rx="180" ry="28" fill="rgba(255,160,80,.2)"/><ellipse cx="200" cy="83" rx="120" ry="17" fill="rgba(255,140,60,.14)"/><rect x="0" y="78" width="400" height="77" fill="url(#sl_w)"/><path d="M160,78 L240,78 L260,155 L140,155 Z" fill="rgba(255,140,60,.24)"/><rect x="28" y="86" width="344" height="43" fill="#2a6a8a" rx="3"/><rect x="28" y="86" width="344" height="5" fill="#1a5a7a"/><ellipse cx="98" cy="83" rx="19" ry="9" fill="rgba(255,255,255,.07)"/><ellipse cx="198" cy="80" rx="24" ry="11" fill="rgba(255,255,255,.06)"/><ellipse cx="298" cy="82" rx="17" ry="8" fill="rgba(255,255,255,.07)"/><line x1="48" y1="98" x2="98" y2="98" stroke="rgba(255,255,255,.14)" stroke-width="1"/><line x1="158" y1="106" x2="238" y2="106" stroke="rgba(255,255,255,.11)" stroke-width="1.5"/><line x1="278" y1="101" x2="358" y2="101" stroke="rgba(255,255,255,.1)" stroke-width="1"/><circle cx="128" cy="86" r="6" fill="rgba(0,0,0,.5)"/><rect x="124" y="92" width="8" height="9" fill="rgba(0,0,0,.45)" rx="2"/><circle cx="198" cy="85" r="6" fill="rgba(0,0,0,.5)"/><rect x="194" y="91" width="8" height="9" fill="rgba(0,0,0,.45)" rx="2"/><circle cx="268" cy="87" r="6" fill="rgba(0,0,0,.45)"/><rect x="264" y="93" width="8" height="9" fill="rgba(0,0,0,.4)" rx="2"/><text x="200" y="150" text-anchor="middle" fill="rgba(255,255,255,.32)" font-size="9" font-family="sans-serif">SKY LAGOON · REYKJAVIK</text></svg>`,
+
+capsuleHotel:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ch_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e1e2e"/><stop offset="100%" stop-color="#2a2a3e"/></linearGradient></defs><rect width="400" height="155" fill="url(#ch_s)"/><rect x="58" y="18" width="284" height="122" fill="#2a2a3a" rx="4"/><rect x="78" y="28" width="70" height="33" fill="#1a1a2a" rx="8"/><rect x="81" y="31" width="64" height="27" fill="#252538" rx="6"/><ellipse cx="113" cy="44" rx="27" ry="11" fill="#1e3a5a" opacity=".7"/><rect x="83" y="53" width="60" height="7" fill="#333350"/><rect x="158" y="28" width="70" height="33" fill="#1a1a2a" rx="8"/><rect x="161" y="31" width="64" height="27" fill="#252538" rx="6"/><ellipse cx="193" cy="44" rx="27" ry="11" fill="#3a2a5a" opacity=".7"/><rect x="163" y="53" width="60" height="7" fill="#333350"/><rect x="238" y="28" width="70" height="33" fill="#1a1a2a" rx="8"/><rect x="241" y="31" width="64" height="27" fill="#252538" rx="6"/><ellipse cx="273" cy="44" rx="27" ry="11" fill="#1a3a4a" opacity=".7"/><rect x="243" y="53" width="60" height="7" fill="#333350"/><rect x="78" y="73" width="70" height="33" fill="#1a1a2a" rx="8"/><rect x="81" y="76" width="64" height="27" fill="#252538" rx="6"/><ellipse cx="113" cy="89" rx="27" ry="11" fill="#2a4a2a" opacity=".7"/><rect x="83" y="98" width="60" height="7" fill="#333350"/><rect x="158" y="73" width="70" height="33" fill="#1a1a2a" rx="8"/><rect x="161" y="76" width="64" height="27" fill="#252538" rx="6"/><ellipse cx="193" cy="89" rx="27" ry="11" fill="#4a3a1a" opacity=".6"/><rect x="163" y="98" width="60" height="7" fill="#333350"/><rect x="238" y="73" width="70" height="33" fill="#1a1a2a" rx="8"/><rect x="241" y="76" width="64" height="27" fill="#252538" rx="6"/><ellipse cx="273" cy="89" rx="27" ry="11" fill="#2a2a4a" opacity=".7"/><rect x="243" y="98" width="60" height="7" fill="#333350"/><rect x="58" y="65" width="284" height="3" fill="#4ecdc4" opacity=".3"/><rect x="58" y="110" width="284" height="3" fill="#4ecdc4" opacity=".3"/><rect x="58" y="113" width="284" height="22" fill="#1a1a28"/><rect x="153" y="121" width="94" height="12" fill="none" stroke="#4ecdc4" stroke-width="1" rx="3" opacity=".6"/><text x="200" y="130" text-anchor="middle" fill="rgba(78,205,196,.7)" font-size="8" font-family="sans-serif">THE CAPSULE · GIT HUB</text><text x="200" y="150" text-anchor="middle" fill="rgba(255,255,255,.28)" font-size="9" font-family="sans-serif">GIT HUB HOSTEL · REYKJAVIK</text></svg>`,
+
+treeHotel:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="th_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#050a18"/><stop offset="100%" stop-color="#0a1528"/></linearGradient></defs><rect width="400" height="155" fill="url(#th_s)"/><path d="M0 48 Q100 28 200 43 Q300 58 400 38" stroke="rgba(78,205,196,.5)" stroke-width="12" fill="none"/><path d="M0 62 Q120 45 220 58 Q320 70 400 53" stroke="rgba(150,230,161,.35)" stroke-width="8" fill="none"/><path d="M0 33 Q80 18 180 30 Q280 42 400 26" stroke="rgba(69,183,209,.25)" stroke-width="6" fill="none"/><path d="M0 128 Q100 120 200 124 Q300 128 400 122 L400 155 L0 155 Z" fill="#e8f4f8"/><path d="M0 126 Q100 118 200 122 Q300 126 400 120 L400 130 Q300 134 200 130 Q100 126 0 132 Z" fill="#d0e8f0"/><polygon points="28,123 48,68 68,123" fill="#1a3a1a"/><polygon points="33,98 48,58 63,98" fill="#2a4a2a"/><polygon points="68,123 86,73 104,123" fill="#1a3a1a"/><polygon points="73,103 86,63 99,103" fill="#2a4a2a"/><polygon points="288,123 306,70 324,123" fill="#1a3a1a"/><polygon points="293,100 306,60 319,100" fill="#2a4a2a"/><polygon points="328,123 348,66 368,123" fill="#1a3a1a"/><polygon points="333,98 348,56 363,98" fill="#2a4a2a"/><polygon points="8,123 23,78 38,123" fill="#1a3a1a"/><polygon points="358,123 376,76 394,123" fill="#1a3a1a"/><rect x="148" y="78" width="104" height="43" fill="#2a1a0a" rx="2"/><rect x="153" y="82" width="94" height="35" fill="rgba(255,220,120,.14)" rx="1"/><rect x="153" y="82" width="42" height="35" fill="rgba(255,200,100,.19)" rx="1"/><rect x="160" y="103" width="5" height="23" fill="#1a0f05"/><rect x="178" y="103" width="5" height="23" fill="#1a0f05"/><rect x="213" y="103" width="5" height="23" fill="#1a0f05"/><rect x="231" y="103" width="5" height="23" fill="#1a0f05"/><polygon points="143,78 200,63 257,78" fill="#3a2a1a"/><polygon points="146,78 200,65 254,78" fill="#2a1a0a"/><rect x="156" y="85" width="18" height="13" fill="rgba(255,190,80,.5)" rx="1"/><rect x="180" y="85" width="18" height="13" fill="rgba(255,190,80,.4)" rx="1"/><rect x="204" y="85" width="18" height="13" fill="rgba(255,200,90,.5)" rx="1"/><rect x="228" y="85" width="12" height="13" fill="rgba(255,190,80,.4)" rx="1"/><path d="M143,78 Q200,72 257,78 Q257,75 200,66 Q143,75 143,78 Z" fill="rgba(232,244,248,.7)"/><text x="200" y="150" text-anchor="middle" fill="rgba(255,255,255,.32)" font-size="9" font-family="sans-serif">ARCTIC TREEHOUSE HOTEL</text></svg>`,
+
+santaVillage:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sv_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a2a3a"/><stop offset="100%" stop-color="#2a3a4a"/></linearGradient></defs><rect width="400" height="155" fill="url(#sv_s)"/><circle cx="50" cy="13" r="1.5" fill="white" opacity=".8"/><circle cx="120" cy="6" r="1" fill="white" opacity=".7"/><circle cx="300" cy="10" r="1.5" fill="white"/><circle cx="380" cy="18" r="1" fill="white" opacity=".6"/><circle cx="200" cy="4" r="1" fill="white"/><path d="M0 116 Q100 108 200 112 Q300 116 400 110 L400 155 L0 155 Z" fill="#ddeeff"/><path d="M0 114 Q100 106 200 110 Q300 114 400 108 L400 118 Q300 122 200 118 Q100 114 0 120 Z" fill="#cce0f5"/><rect x="153" y="68" width="94" height="46" fill="#c0392b" rx="2"/><polygon points="146,68 200,43 254,68" fill="#922b21"/><rect x="188" y="88" width="24" height="26" fill="#7a4a2a" rx="1"/><rect x="162" y="76" width="18" height="13" fill="rgba(255,220,100,.7)" rx="2"/><rect x="220" y="76" width="18" height="13" fill="rgba(255,220,100,.7)" rx="2"/><path d="M146,68 Q200,46 254,68 Q254,65 200,48 Q146,65 146,68 Z" fill="rgba(220,240,255,.85)"/><rect x="213" y="46" width="12" height="21" fill="#7f8c8d"/><ellipse cx="219" cy="44" rx="10" ry="5" fill="#95a5a6"/><circle cx="219" cy="34" r="6" fill="rgba(180,180,190,.4)"/><circle cx="216" cy="26" r="5" fill="rgba(180,180,190,.3)"/><rect x="48" y="86" width="55" height="30" fill="#27ae60"/><polygon points="41,86 75,66 109,86" fill="#1e8449"/><rect x="66" y="98" width="14" height="18" fill="#5d4037" rx="1"/><path d="M41,86 Q75,68 109,86 Q109,84 75,69 Q41,84 41,86 Z" fill="rgba(220,240,255,.8)"/><rect x="297" y="83" width="55" height="33" fill="#2980b9"/><polygon points="290,83 324,62 358,83" fill="#1a5276"/><rect x="314" y="95" width="14" height="21" fill="#5d4037" rx="1"/><path d="M290,83 Q324,64 358,83 Q358,81 324,65 Q290,81 290,83 Z" fill="rgba(220,240,255,.8)"/><rect x="170" y="56" width="60" height="10" fill="#e74c3c" rx="2"/><text x="200" y="63" text-anchor="middle" fill="white" font-size="6" font-family="sans-serif">ARCTIC CIRCLE ✦</text><path d="M48,78 Q120,68 153,70" stroke="#ffd700" stroke-width="1" fill="none" stroke-dasharray="3,4"/><path d="M254,70 Q320,66 358,74" stroke="#ffd700" stroke-width="1" fill="none" stroke-dasharray="3,4"/><text x="200" y="150" text-anchor="middle" fill="rgba(255,255,255,.32)" font-size="9" font-family="sans-serif">SANTA CLAUS VILLAGE · ROVANIEMI</text></svg>`,
+
+igloo:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ig_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#020508"/><stop offset="100%" stop-color="#080c1a"/></linearGradient></defs><rect width="400" height="155" fill="url(#ig_s)"/><path d="M-20 43 Q80 13 180 28 Q280 43 420 18" stroke="rgba(78,205,196,.8)" stroke-width="14" fill="none"/><path d="M-20 58 Q100 33 200 48 Q300 63 420 36" stroke="rgba(150,230,161,.6)" stroke-width="10" fill="none"/><path d="M-20 28 Q70 8 170 20 Q270 32 420 10" stroke="rgba(69,183,209,.4)" stroke-width="7" fill="none"/><circle cx="30" cy="9" r="1.5" fill="white" opacity=".9"/><circle cx="80" cy="4" r="1" fill="white"/><circle cx="330" cy="7" r="1.5" fill="white" opacity=".8"/><circle cx="390" cy="14" r="1" fill="white" opacity=".7"/><path d="M0 116 Q100 110 200 113 Q300 116 400 111 L400 155 L0 155 Z" fill="#c8dde8"/><path d="M0 114 Q100 108 200 111 Q300 114 400 109 L400 118 Q300 122 200 119 Q100 116 0 120 Z" fill="#b8cdd8"/><ellipse cx="100" cy="113" rx="55" ry="33" fill="#cde0f0"/><ellipse cx="100" cy="113" rx="50" ry="28" fill="#deedf8"/><ellipse cx="88" cy="96" rx="24" ry="14" fill="rgba(255,255,255,.14)"/><ellipse cx="100" cy="106" rx="34" ry="21" fill="rgba(78,205,196,.09)"/><ellipse cx="135" cy="116" rx="14" ry="9" fill="#b0cce0"/><ellipse cx="135" cy="116" rx="10" ry="6" fill="#1a1a2a"/><ellipse cx="100" cy="110" rx="29" ry="18" fill="rgba(255,180,80,.11)"/><ellipse cx="280" cy="110" rx="75" ry="44" fill="#cde0f0"/><ellipse cx="280" cy="110" rx="68" ry="38" fill="#deedf8"/><ellipse cx="265" cy="91" rx="34" ry="19" fill="rgba(255,255,255,.17)"/><ellipse cx="280" cy="98" rx="49" ry="28" fill="rgba(78,205,196,.07)"/><rect x="258" y="103" width="40" height="7" fill="rgba(0,0,0,.28)" rx="2"/><ellipse cx="280" cy="103" rx="14" ry="4" fill="rgba(0,0,0,.18)"/><ellipse cx="280" cy="106" rx="38" ry="23" fill="rgba(255,190,90,.14)"/><ellipse cx="325" cy="115" rx="17" ry="11" fill="#b0cce0"/><ellipse cx="325" cy="115" rx="12" ry="7" fill="#1a1a2a"/><circle cx="58" cy="123" r="2" fill="rgba(255,255,255,.6)"/><circle cx="198" cy="118" r="1.5" fill="rgba(255,255,255,.5)"/><circle cx="358" cy="121" r="2" fill="rgba(255,255,255,.6)"/><text x="200" y="150" text-anchor="middle" fill="rgba(255,255,255,.37)" font-size="9" font-family="sans-serif">SANTA'S IGLOOS ARCTIC CIRCLE</text></svg>`,
+
+helsinkiCathedral:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hc_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6a8fb0"/><stop offset="100%" stop-color="#a0bcd0"/></linearGradient></defs><rect width="400" height="155" fill="url(#hc_s)"/><ellipse cx="80" cy="22" rx="80" ry="20" fill="rgba(255,255,255,.35)"/><ellipse cx="330" cy="16" rx="60" ry="16" fill="rgba(255,255,255,.25)"/><rect x="100" y="83" width="200" height="58" fill="#f0ede8"/><rect x="90" y="128" width="220" height="11" fill="#e8e5e0"/><rect x="80" y="136" width="240" height="7" fill="#e0ddd8"/><rect x="108" y="73" width="11" height="53" fill="#e8e5e0"/><rect x="127" y="73" width="11" height="53" fill="#e8e5e0"/><rect x="262" y="73" width="11" height="53" fill="#e8e5e0"/><rect x="281" y="73" width="11" height="53" fill="#e8e5e0"/><rect x="176" y="70" width="11" height="56" fill="#e0ddd8"/><rect x="200" y="70" width="11" height="56" fill="#e0ddd8"/><rect x="214" y="70" width="11" height="56" fill="#e0ddd8"/><polygon points="95,83 200,50 305,83" fill="#f0ede8"/><polygon points="100,83 200,52 300,83" fill="#e8e5e0"/><ellipse cx="200" cy="50" rx="30" ry="14" fill="#2c3e50"/><ellipse cx="200" cy="43" rx="25" ry="11" fill="#34495e"/><ellipse cx="200" cy="38" rx="18" ry="7" fill="#2c3e50"/><circle cx="200" cy="30" r="8" fill="#34495e"/><rect x="198" y="18" width="4" height="13" fill="#e8e5e0"/><rect x="193" y="22" width="14" height="4" fill="#e8e5e0"/><ellipse cx="140" cy="73" rx="13" ry="6" fill="#2c3e50"/><circle cx="140" cy="66" r="5" fill="#34495e"/><rect x="139" y="58" width="2" height="9" fill="#e8e5e0"/><rect x="136" y="61" width="8" height="2" fill="#e8e5e0"/><ellipse cx="260" cy="73" rx="13" ry="6" fill="#2c3e50"/><circle cx="260" cy="66" r="5" fill="#34495e"/><rect x="259" y="58" width="2" height="9" fill="#e8e5e0"/><rect x="256" y="61" width="8" height="2" fill="#e8e5e0"/><rect x="190" y="108" width="20" height="33" fill="#c8b89a" rx="2"/><ellipse cx="200" cy="108" rx="10" ry="5" fill="#c0b090"/><rect x="0" y="143" width="400" height="12" fill="#d0c8b8"/><text x="200" y="153" text-anchor="middle" fill="rgba(60,40,20,.45)" font-size="9" font-family="sans-serif">HELSINKI CATHEDRAL</text></svg>`,
+
+rockChurch:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rc_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7a9ab5"/><stop offset="100%" stop-color="#b0c8d8"/></linearGradient></defs><rect width="400" height="155" fill="url(#rc_s)"/><path d="M0,38 Q50,18 100,33 Q150,48 180,28 Q210,8 250,26 Q290,44 340,23 Q370,10 400,28 L400,108 Q350,93 300,103 Q250,113 200,98 Q150,83 100,98 Q50,113 0,103 Z" fill="#8a7a6a"/><path d="M10,48 Q60,30 110,43 Q160,56 190,38 Q220,20 260,36 Q300,52 350,33 Q375,20 400,36 L400,106 Q350,91 300,101 Q250,111 200,96 Q150,81 100,96 Q50,111 10,106 Z" fill="#9a8a7a"/><path d="M0,63 Q100,53 200,63 Q300,73 400,58" stroke="rgba(120,100,80,.4)" stroke-width="1" fill="none"/><path d="M0,78 Q100,68 200,78 Q300,88 400,73" stroke="rgba(120,100,80,.3)" stroke-width="1" fill="none"/><ellipse cx="200" cy="73" rx="98" ry="38" fill="#8B6914"/><ellipse cx="200" cy="70" rx="93" ry="35" fill="#9b7520"/><path d="M110,70 Q155,43 200,66 Q245,43 290,70" stroke="#7a5510" stroke-width="2" fill="none"/><path d="M118,78 Q162,53 200,74 Q238,53 282,78" stroke="#7a5510" stroke-width="1.5" fill="none"/><path d="M130,85 Q165,64 200,80 Q235,64 270,85" stroke="#7a5510" stroke-width="1.5" fill="none"/><ellipse cx="160" cy="58" rx="19" ry="7" fill="rgba(130,180,130,.24)"/><ellipse cx="240" cy="60" rx="17" ry="6" fill="rgba(130,180,130,.19)"/><ellipse cx="200" cy="53" rx="33" ry="11" fill="rgba(180,210,230,.4)"/><ellipse cx="200" cy="50" rx="26" ry="7" fill="rgba(200,225,240,.5)"/><rect x="185" y="93" width="30" height="17" fill="#3a3028" rx="2"/><ellipse cx="200" cy="93" rx="15" ry="5" fill="#2a2018"/><rect x="180" y="108" width="40" height="4" fill="#7a6a5a" rx="1"/><rect x="175" y="111" width="50" height="4" fill="#7a6a5a" rx="1"/><circle cx="165" cy="110" r="4" fill="rgba(0,0,0,.4)"/><rect x="162" y="113" width="6" height="7" fill="rgba(0,0,0,.35)" rx="1"/><circle cx="235" cy="109" r="4" fill="rgba(0,0,0,.4)"/><rect x="232" y="112" width="6" height="8" fill="rgba(0,0,0,.35)" rx="1"/><text x="200" y="150" text-anchor="middle" fill="rgba(255,255,255,.37)" font-size="9" font-family="sans-serif">TEMPPELIAUKIO ROCK CHURCH</text></svg>`,
+
+uspenski:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="us_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5a7a9a"/><stop offset="100%" stop-color="#8aaac0"/></linearGradient></defs><rect width="400" height="155" fill="url(#us_s)"/><ellipse cx="100" cy="20" rx="90" ry="19" fill="rgba(255,255,255,.2)"/><ellipse cx="340" cy="13" rx="70" ry="15" fill="rgba(255,255,255,.14)"/><rect x="80" y="68" width="240" height="73" fill="#8B2020"/><rect x="80" y="68" width="240" height="73" fill="rgba(0,0,0,.1)"/><line x1="80" y1="78" x2="320" y2="78" stroke="rgba(0,0,0,.14)" stroke-width="1"/><line x1="80" y1="88" x2="320" y2="88" stroke="rgba(0,0,0,.14)" stroke-width="1"/><line x1="80" y1="98" x2="320" y2="98" stroke="rgba(0,0,0,.14)" stroke-width="1"/><ellipse cx="200" cy="50" rx="21" ry="27" fill="#C8A020"/><ellipse cx="200" cy="43" rx="17" ry="21" fill="#DAB828"/><rect x="197" y="23" width="6" height="19" fill="#C8A020"/><rect x="199" y="16" width="2" height="11" fill="#DAB828"/><rect x="195" y="19" width="10" height="2" fill="#DAB828"/><rect x="185" y="60" width="30" height="11" fill="#7a1818"/><ellipse cx="138" cy="58" rx="14" ry="18" fill="#C8A020"/><ellipse cx="138" cy="53" rx="11" ry="14" fill="#DAB828"/><rect x="136" y="40" width="4" height="13" fill="#C8A020"/><rect x="134" y="42" width="8" height="2" fill="#DAB828"/><rect x="130" y="68" width="20" height="7" fill="#7a1818"/><ellipse cx="262" cy="58" rx="14" ry="18" fill="#C8A020"/><ellipse cx="262" cy="53" rx="11" ry="14" fill="#DAB828"/><rect x="260" y="40" width="4" height="13" fill="#C8A020"/><rect x="258" y="42" width="8" height="2" fill="#DAB828"/><rect x="254" y="68" width="20" height="7" fill="#7a1818"/><ellipse cx="100" cy="66" rx="9" ry="11" fill="#DAB828"/><rect x="98" y="56" width="3" height="9" fill="#C8A020"/><ellipse cx="300" cy="66" rx="9" ry="11" fill="#DAB828"/><rect x="299" y="56" width="3" height="9" fill="#C8A020"/><rect x="105" y="83" width="17" height="21" fill="#c8b890" rx="2"/><ellipse cx="113" cy="83" rx="8.5" ry="4" fill="#c8b890"/><rect x="145" y="83" width="17" height="21" fill="#c8b890" rx="2"/><ellipse cx="153" cy="83" rx="8.5" ry="4" fill="#c8b890"/><rect x="191" y="83" width="17" height="21" fill="#c8b890" rx="2"/><ellipse cx="199" cy="83" rx="8.5" ry="4" fill="#c8b890"/><rect x="237" y="83" width="17" height="21" fill="#c8b890" rx="2"/><ellipse cx="245" cy="83" rx="8.5" ry="4" fill="#c8b890"/><rect x="277" y="83" width="17" height="21" fill="#c8b890" rx="2"/><ellipse cx="285" cy="83" rx="8.5" ry="4" fill="#c8b890"/><rect x="185" y="110" width="30" height="31" fill="#3a2010" rx="2"/><ellipse cx="200" cy="110" rx="15" ry="5" fill="#2a1808"/><rect x="0" y="141" width="400" height="14" fill="#8a9aaa"/><text x="200" y="152" text-anchor="middle" fill="rgba(255,255,255,.32)" font-size="9" font-family="sans-serif">USPENSKI CATHEDRAL · HELSINKI</text></svg>`,
+
+niliRestaurant:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nr_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1a2a"/><stop offset="100%" stop-color="#2a1a0a"/></linearGradient></defs><rect width="400" height="155" fill="url(#nr_s)"/><rect x="58" y="38" width="284" height="98" fill="#2a1808" rx="4"/><rect x="73" y="53" width="75" height="53" fill="rgba(255,190,80,.6)" rx="3"/><rect x="163" y="53" width="75" height="53" fill="rgba(255,180,70,.65)" rx="3"/><rect x="253" y="53" width="75" height="53" fill="rgba(255,190,80,.6)" rx="3"/><line x1="111" y1="53" x2="111" y2="106" stroke="#3a2010" stroke-width="2"/><line x1="73" y1="80" x2="148" y2="80" stroke="#3a2010" stroke-width="2"/><line x1="201" y1="53" x2="201" y2="106" stroke="#3a2010" stroke-width="2"/><line x1="163" y1="80" x2="238" y2="80" stroke="#3a2010" stroke-width="2"/><line x1="291" y1="53" x2="291" y2="106" stroke="#3a2010" stroke-width="2"/><line x1="253" y1="80" x2="328" y2="80" stroke="#3a2010" stroke-width="2"/><circle cx="93" cy="70" r="5" fill="rgba(0,0,0,.5)"/><rect x="89" y="75" width="8" height="9" fill="rgba(0,0,0,.4)" rx="1"/><circle cx="123" cy="68" r="5" fill="rgba(0,0,0,.5)"/><circle cx="183" cy="69" r="5" fill="rgba(0,0,0,.45)"/><circle cx="213" cy="67" r="5" fill="rgba(0,0,0,.5)"/><circle cx="273" cy="70" r="5" fill="rgba(0,0,0,.45)"/><circle cx="303" cy="68" r="5" fill="rgba(0,0,0,.5)"/><rect x="186" y="106" width="28" height="28" fill="#5a3010" rx="2"/><rect x="188" y="108" width="12" height="24" fill="rgba(255,190,80,.3)" rx="1"/><circle cx="211" cy="120" r="2.5" fill="#c8a050"/><rect x="148" y="38" width="104" height="12" fill="#3a2010" rx="2"/><text x="200" y="47" text-anchor="middle" fill="rgba(255,210,120,.9)" font-size="8" font-family="sans-serif">NILI RESTAURANT</text><path d="M358,40 Q368,28 373,20 Q378,26 370,33" stroke="#8B6914" stroke-width="2" fill="none"/><path d="M373,20 Q380,13 386,10" stroke="#8B6914" stroke-width="1.5" fill="none"/><path d="M373,20 Q376,15 381,16" stroke="#8B6914" stroke-width="1.5" fill="none"/><path d="M368,36 Q363,26 358,23" stroke="#8B6914" stroke-width="1.5" fill="none"/><path d="M0 138 Q100 132 200 135 Q300 138 400 133 L400 155 L0 155 Z" fill="#ccdde8"/><text x="200" y="152" text-anchor="middle" fill="rgba(255,255,255,.23)" font-size="9" font-family="sans-serif">NILI · ARCTIC CUISINE · ROVANIEMI</text></svg>`,
+
+// Vik Hotel - cozy Nordic coastal inn (NOT a hospital!)
+vikHotel:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="vh_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a3a4a"/><stop offset="100%" stop-color="#3a5a72"/></linearGradient></defs><rect width="400" height="155" fill="url(#vh_s)"/><ellipse cx="100" cy="25" rx="90" ry="20" fill="rgba(255,255,255,.08)"/><ellipse cx="340" cy="15" rx="70" ry="15" fill="rgba(255,255,255,.06)"/><polygon points="0,95 50,45 100,75 160,30 220,60 280,35 350,65 400,40 400,95" fill="#1a1a1a" opacity=".85"/><rect x="0" y="92" width="400" height="20" fill="#111"/><path d="M0 90 Q80 84 160 90 Q240 96 320 90 Q360 87 400 90 L400 100 Q300 103 200 100 Q100 97 0 102 Z" fill="#1a1a1a"/><rect x="100" y="62" width="200" height="35" fill="#c0392b"/><polygon points="90,62 200,38 310,62" fill="#a93226"/><path d="M90,62 Q200,40 310,62 Q310,59 200,41 Q90,59 90,62 Z" fill="rgba(230,248,255,.8)"/><rect x="108" y="70" width="22" height="18" fill="rgba(255,220,140,.65)" rx="2"/><rect x="155" y="70" width="22" height="18" fill="rgba(255,220,140,.7)" rx="2"/><rect x="220" y="70" width="22" height="18" fill="rgba(255,220,140,.65)" rx="2"/><rect x="267" y="70" width="22" height="18" fill="rgba(255,220,140,.6)" rx="2"/><rect x="185" y="78" width="30" height="19" fill="#5a3010" rx="1"/><ellipse cx="200" cy="78" rx="15" ry="5" fill="#4a2808"/><circle cx="208" cy="89" r="2.5" fill="#c8a050"/><rect x="175" y="94" width="50" height="5" fill="#7a3018"/><rect x="140" y="98" width="120" height="5" fill="#6a2810"/><rect x="230" y="50" width="10" height="18" fill="#7f8c8d"/><ellipse cx="235" cy="48" rx="8" ry="4" fill="#95a5a6"/><circle cx="235" cy="40" r="5" fill="rgba(180,180,190,.5)"/><circle cx="232" cy="33" r="4" fill="rgba(180,180,190,.35)"/><rect x="0" y="103" width="400" height="52" fill="#111"/><text x="200" y="128" text-anchor="middle" fill="rgba(255,255,255,.06)" font-size="28">🏨</text><text x="200" y="148" text-anchor="middle" fill="rgba(255,255,255,.35)" font-size="9" font-family="sans-serif">KIRA HOTEL · VÍK · BLACK SAND COAST</text></svg>`,
+
+// Vik Apartments - modern Nordic apartment building
+vikApart:`<svg viewBox="0 0 400 155" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="va_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a3545"/><stop offset="100%" stop-color="#3a5060"/></linearGradient></defs><rect width="400" height="155" fill="url(#va_s)"/><ellipse cx="150" cy="22" rx="100" ry="18" fill="rgba(255,255,255,.07)"/><path d="M0,95 Q50,50 100,78 Q150,35 200,65 Q250,38 320,70 Q370,45 400,58 L400,95" fill="#1a2020" opacity=".8"/><rect x="0" y="92" width="400" height="15" fill="#0e1818"/><rect x="80" y="45" width="240" height="55" fill="#3a5060" rx="3"/><rect x="80" y="45" width="240" height="12" fill="#2a4050" rx="3"/><rect x="85" y="58" width="33" height="22" fill="rgba(200,230,240,.18)" rx="2"/><rect x="124" y="58" width="33" height="22" fill="rgba(200,220,230,.22)" rx="2"/><rect x="163" y="58" width="33" height="22" fill="rgba(200,230,240,.20)" rx="2"/><rect x="202" y="58" width="33" height="22" fill="rgba(200,220,230,.18)" rx="2"/><rect x="241" y="58" width="33" height="22" fill="rgba(200,230,240,.22)" rx="2"/><rect x="280" y="58" width="35" height="22" fill="rgba(200,220,230,.18)" rx="2"/><line x1="80" y1="68" x2="320" y2="68" stroke="rgba(255,255,255,.08)" stroke-width="0.5"/><rect x="85" y="82" width="33" height="16" fill="rgba(200,230,240,.14)" rx="2"/><rect x="124" y="82" width="33" height="16" fill="rgba(255,210,100,.2)" rx="2"/><rect x="163" y="82" width="33" height="16" fill="rgba(200,230,240,.16)" rx="2"/><rect x="202" y="82" width="33" height="16" fill="rgba(200,220,230,.14)" rx="2"/><rect x="241" y="82" width="33" height="16" fill="rgba(255,210,100,.18)" rx="2"/><rect x="280" y="82" width="35" height="16" fill="rgba(200,230,240,.14)" rx="2"/><rect x="183" y="86" width="34" height="21" fill="#3a2810" rx="1"/><rect x="185" y="88" width="14" height="19" fill="rgba(255,200,100,.2)" rx="1"/><circle cx="214" cy="97" r="2" fill="#c8a050"/><rect x="75" y="99" width="250" height="5" fill="#2a3040" rx="1"/><rect x="65" y="103" width="270" height="5" fill="#22282e" rx="1"/><rect x="0" y="108" width="400" height="47" fill="#111518"/><text x="200" y="148" text-anchor="middle" fill="rgba(255,255,255,.32)" font-size="9" font-family="sans-serif">SIGNATURE BY VÍK APARTMENTS</text></svg>`
+};
+
+window.addEventListener('DOMContentLoaded', ()=>{
+  document.querySelectorAll('.place-thumb[data-scene]').forEach(el=>{
+    const k = el.dataset.scene;
+    if(SCENES[k]) el.innerHTML = SCENES[k];
+  });
+});
+</script>
+</body>
+</html>
